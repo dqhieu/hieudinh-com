@@ -68,9 +68,6 @@
     outline-offset: 2px;
   }
 
-  .home input:focus-visible {
-    outline: none;
-  }
 }
 
 @layer components {
@@ -139,21 +136,6 @@
     background: hsl(var(--background));
     box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.5);
     animation: rise 220ms var(--ease);
-  }
-
-  .command {
-    @apply mx-auto mt-[14vh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-xl border p-0;
-    background: hsl(var(--background));
-    color: hsl(var(--foreground));
-    box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.6);
-  }
-
-  .command[open] {
-    animation: rise 220ms var(--ease);
-  }
-
-  .command::backdrop {
-    background: rgb(0 0 0 / 0.5);
   }
 
   /* Frame */

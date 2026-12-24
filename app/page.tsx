@@ -15,23 +15,6 @@ import { ABOUT, GITHUB_URL, OPEN_SOURCE, STACK, X_URL } from './content'
 
 export const revalidate = 86400
 
-/** Used when GitHub cannot be reached. Checked on 2026-12-24. */
-const KNOWN_STARS = 401
-
-async function getStars() {
-  try {
-    const response = await fetch('https://api.github.com/repos/dqhieu/Silica', {
-      headers: { 'User-Agent': 'portfolio' },
-      next: { revalidate },
-      signal: AbortSignal.timeout(5000),
-    })
-    const { stargazers_count: stars } = (await response.json()) as { stargazers_count?: number }
-    return typeof stars === 'number' ? stars : KNOWN_STARS
-  } catch {
-    return KNOWN_STARS
-  }
-}
-
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -88,14 +71,14 @@ function Note({ side, top, children }: { side: 'left' | 'right'; top: string; ch
 }
 
 export default async function Home() {
-  const [stars, days] = await Promise.all([getStars(), getContributions()])
+  const days = await getContributions()
 
   return (
     <div className="home font-body antialiased">
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <SiteHeader stars={stars} />
+      <SiteHeader />
       <SectionRail />
 
       <div className="gutters" aria-hidden="true">
