@@ -40,7 +40,7 @@ export function Contributions({ days }: { days: Day[] }) {
   return (
     <div className="px-2 pb-7 pt-2">
       {/* Right to left, so small screens start at the most recent week. */}
-      <div className="overflow-x-auto [direction:rtl] [scrollbar-width:none]" aria-hidden="true">
+      <div className="overflow-x-auto overflow-y-hidden overscroll-x-contain [direction:rtl] [scrollbar-width:none]" aria-hidden="true">
         <div className="min-w-[742px] [direction:ltr]">
           <div className="relative h-5 font-mono text-[10px] leading-[15px] text-muted-foreground">
             {months.map(({ day, column }) => (
