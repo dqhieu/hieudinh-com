@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { BrandIcon } from '../components/brand-icon'
-import { CloudCanvas } from '../components/cloud-canvas'
+import { CatCanvas } from '../components/cat-canvas'
 import { Contributions, getContributions } from '../components/contributions'
 import { ArrowUpRight, GitHubIcon } from '../components/icons'
 import { SingaporeTime } from '../components/local-details'
@@ -90,7 +90,7 @@ export default async function Home() {
       <div className="relative mx-auto w-full max-w-3xl border-x">
         <main className="flex flex-col gap-4">
           <section id="hero">
-            <CloudCanvas />
+            <CatCanvas />
             <div className="px-6 pb-4">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
                 <p className="flex items-center gap-1 font-serif text-xl leading-[39px] tracking-tight sm:text-2xl sm:leading-[39px]">
