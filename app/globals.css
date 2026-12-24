@@ -12,11 +12,12 @@
   --border: #e5e5e5;
   --hairline: rgb(115 115 115 / 0.09);
   --weave: rgb(0 0 0 / 0.012);
-  --heat-0: #e4e4e4;
-  --heat-1: #bfdbfe;
-  --heat-2: #54a2ff;
-  --heat-3: #1447e6;
-  --heat-4: #1c398e;
+  /* GitHub contribution colors, from @primer/primitives. */
+  --heat-0: #eff2f5;
+  --heat-1: #aceebb;
+  --heat-2: #4ac26b;
+  --heat-3: #2da44e;
+  --heat-4: #116329;
   --key-top: #fdfdfd;
   --key-bottom: #e9e9e9;
   --key-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.1),
@@ -36,11 +37,11 @@
   --border: rgb(255 255 255 / 0.1);
   --hairline: rgb(161 161 161 / 0.06);
   --weave: rgb(255 255 255 / 0.01);
-  --heat-0: #292929;
-  --heat-1: #21436c;
-  --heat-2: #1a5fac;
-  --heat-3: #5080f0;
-  --heat-4: #54a2ff;
+  --heat-0: #151b23;
+  --heat-1: #033a16;
+  --heat-2: #196c2e;
+  --heat-3: #2ea043;
+  --heat-4: #56d364;
   --key-top: #363333;
   --key-bottom: #242222;
   --key-shadow: inset 0 1px 0 rgb(250 250 250 / 0.14), inset 0 -1px 0 rgb(10 10 10 / 0.42),
