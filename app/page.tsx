@@ -57,6 +57,22 @@ function AppIcon({ name }: { name: 'compresto' | 'steps' | 'silica' | 'xnapper' 
   return <img src={`/assets/icons/${name}.webp`} alt="" width={256} height={256} />
 }
 
+/** The profile photo, cropped to the face. */
+function Photo({ alt, className, priority }: { alt: string; className: string; priority?: boolean }) {
+  return (
+    <span className={`relative shrink-0 overflow-hidden ${className}`}>
+      <Image
+        src="/assets/profile_photo.jpg"
+        alt={alt}
+        width={180}
+        height={180}
+        priority={priority}
+        className="absolute left-[-14%] top-[-50%] h-[250%] w-[250%] max-w-none"
+      />
+    </span>
+  )
+}
+
 /** Handwritten remark in the page margin. Only wide screens have room for it. */
 function Note({ side, top, children }: { side: 'left' | 'right'; top: string; children: ReactNode }) {
   return (
@@ -95,9 +111,10 @@ export default async function Home() {
         <main className="flex flex-col gap-4">
           <section id="hero">
             <CatCanvas />
-            <div className="px-6 pb-4">
+            <div className="px-6 pb-4 pt-2.5">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
-                <p className="flex items-center gap-1 font-serif text-xl leading-[39px] tracking-tight sm:text-2xl sm:leading-[39px]">
+                <p className="flex items-center gap-2.5 font-serif text-xl leading-[39px] tracking-tight sm:text-2xl sm:leading-[39px]">
+                  <Photo alt="Photo of Hieu Dinh" className="size-9 rounded-[10px]" priority />
                   Hieu Dinh
                 </p>
                 <span className="dot-in size-2 rounded-full bg-muted max-sm:hidden" aria-hidden="true" />
@@ -209,15 +226,7 @@ export default async function Home() {
               Tools that simplify everyday life.
             </p>
             <div className="mt-7 flex items-center gap-2.5">
-              <span className="relative size-7 overflow-hidden rounded-md">
-                <Image
-                  src="/assets/profile_photo.jpg"
-                  alt=""
-                  width={140}
-                  height={140}
-                  className="absolute left-[-4px] top-[-14px] h-[70px] w-[70px] max-w-none"
-                />
-              </span>
+              <Photo alt="" className="size-7 rounded-md" />
               <span className="text-xs leading-[14px]">
                 <span className="block font-medium">Based in Singapore.</span>
                 <span className="block text-[11px] text-muted-foreground">
