@@ -145,11 +145,5 @@ export const SECTIONS = [
   { id: 'hello', name: 'Say hi' },
 ]
 
-export const NAV: { name: string; href: string; sticker: StickerName }[] = [
-  { name: 'Work', href: '#work', sticker: 'folder' },
-  { name: 'Open source', href: '#open-source', sticker: 'branches' },
-  { name: 'Say hi', href: '#hello', sticker: 'chat' },
-]
-
 export const X_URL = 'https://twitter.com/hieudinh_'
 export const GITHUB_URL = 'https://github.com/dqhieu'

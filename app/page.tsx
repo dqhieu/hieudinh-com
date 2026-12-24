@@ -8,10 +8,10 @@ import { SingaporeTime } from '../components/local-details'
 import { ProjectList } from '../components/project-list'
 import { HorizonCanvas } from '../components/sea-canvas'
 import { SectionRail } from '../components/section-rail'
-import { SiteHeader } from '../components/site-header'
 import { Socials } from '../components/socials'
 import { STICKERS } from '../components/stickers'
 import { themeScript } from '../components/theme'
+import { ThemeToggle } from '../components/theme-toggle'
 import { ABOUT, GITHUB_URL, OPEN_SOURCE, STACK, X_URL } from './content'
 
 export const revalidate = 86400
@@ -79,7 +79,7 @@ export default async function Home() {
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <SiteHeader />
+      <ThemeToggle />
       <SectionRail />
 
       <div className="gutters" aria-hidden="true">

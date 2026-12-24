@@ -22,8 +22,6 @@
   --key-bottom: #e9e9e9;
   --key-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.1),
     0 1px 2px rgb(0 0 0 / 0.16), 0 4px 8px -3px rgb(0 0 0 / 0.16);
-  --accent-top: #eef4ff;
-  --accent-bottom: #d3e2ff;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -46,8 +44,6 @@
   --key-bottom: #242222;
   --key-shadow: inset 0 1px 0 rgb(250 250 250 / 0.14), inset 0 -1px 0 rgb(10 10 10 / 0.42),
     0 0 0 1px rgb(250 250 250 / 0.13), 0 1px 2px rgb(10 10 10 / 0.78), 0 4px 8px -3px rgb(10 10 10 / 0.8);
-  --accent-top: #172f4c;
-  --accent-bottom: #131d2b;
 }
 
 @layer base {
@@ -71,71 +67,30 @@
 }
 
 @layer components {
-  /* Header keys */
-  .logo {
-    @apply mr-1 flex size-11 items-center justify-center font-serif text-[30px] italic leading-none;
-    background: radial-gradient(closest-side, hsl(var(--background)) 72%, transparent);
-    color: hsl(var(--primary));
-    transition: transform 180ms var(--ease);
-  }
-
-  .logo:hover {
-    transform: rotate(-6deg) scale(1.06);
-  }
-
-  .tab {
-    @apply flex h-11 items-center gap-[3px];
+  /* Theme toggle */
+  .theme-toggle {
+    @apply pointer-events-auto flex size-11 items-center justify-center;
   }
 
   .key {
-    @apply flex h-[29px] shrink-0 items-center justify-center text-[11.7px] font-medium leading-none;
+    @apply flex size-[29px] items-center justify-center rounded-[7px];
     background: linear-gradient(var(--key-top), var(--key-bottom));
     box-shadow: var(--key-shadow);
+    color: hsl(var(--muted-foreground));
     transition: transform 180ms var(--ease), color 180ms var(--ease);
   }
 
-  .tab[data-accent='true'] .key {
-    --key-top: var(--accent-top);
-    --key-bottom: var(--accent-bottom);
-    color: hsl(var(--primary));
-  }
-
-  header .tab > .key:only-child {
-    color: hsl(var(--muted-foreground));
-  }
-
-  header .tab:hover > .key:only-child {
+  .theme-toggle:hover .key {
     color: hsl(var(--foreground));
   }
 
-  .tab:active .key {
+  .theme-toggle:active .key {
     transform: translateY(1px) scale(0.97);
-  }
-
-  .tab-sticker {
-    transition: transform 220ms var(--ease);
-  }
-
-  .tab:hover .tab-sticker {
-    transform: rotate(-8deg) scale(1.12);
-  }
-
-  .invert-keys .key {
-    --key-top: #fafafa;
-    --key-bottom: #dcdcdc;
-    color: #171717;
   }
 
   [data-theme='light'] .theme-moon,
   [data-theme='dark'] .theme-sun {
     display: none;
-  }
-
-  .mobile-menu {
-    @apply absolute bottom-12 left-0 w-44 rounded-xl border p-1;
-    background: hsl(var(--background));
-    box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.5);
-    animation: rise 220ms var(--ease);
   }
 
   /* Frame */
@@ -409,7 +364,7 @@
   }
 
   /* Entrance */
-  .header-in {
+  .toggle-in {
     animation: drop 280ms var(--ease) backwards;
   }
 

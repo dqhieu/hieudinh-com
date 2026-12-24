@@ -71,36 +71,12 @@ export const STICKERS = {
       <circle cx="39" cy="27.5" r="2.8" fill="#ffc94d" />
     </Sticker>
   ),
-  folder: (
-    <Sticker>
-      <path d="M9 21a5 5 0 0 1 5-5h11l5 5h19a5 5 0 0 1 5 5v24H9z" fill="#d98a2b" />
-      <path d="M17 13h27a3 3 0 0 1 3 3v22H17z" fill="#fdf3d8" />
-      <path d="M23 20h15M23 26h9" stroke="#4867b0" {...line} />
-      <path d="M8 32a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4l-3 18a5 5 0 0 1-5 4H16a5 5 0 0 1-5-4z" fill="#f7b84b" />
-      <path d="M13 33h38" stroke="#ffd98a" {...line} />
-    </Sticker>
-  ),
   globe: (
     <Sticker>
       <circle cx="32" cy="32" r="24" fill="#5bb8f5" />
       <path d="M14 17c6-7 13-9 20-9 2 5-3 6-4 10s-6 3-7 8-6 5-9 3-5-5 0-12zM38 27c5-4 12-3 16-1 3 9-1 17-6 22-5 0-4-6-7-9s-7-7-3-12zM19 39c5-1 9 2 9 6s-2 7-4 9c-6-3-10-8-12-13 2-2 4-2 7-2z" fill="#6cc65a" />
       <path d="M13 22c3-5 7-9 12-11" stroke="#fff" opacity=".6" {...line} />
       <circle cx="32" cy="32" r="24" fill="none" stroke="#1c4a77" strokeWidth="2.5" />
-    </Sticker>
-  ),
-  branches: (
-    <Sticker>
-      <path d="M19 20v24M19 38c0-9 26-2 26-16" stroke="#4aa877" {...line} strokeWidth={5} />
-      <circle cx="19" cy="15" r="7" fill="#7ee0a9" />
-      <circle cx="19" cy="49" r="7" fill="#7ee0a9" />
-      <circle cx="45" cy="17" r="7" fill="#ffc94d" />
-    </Sticker>
-  ),
-  chat: (
-    <Sticker>
-      <path d="M15 10h34a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7H33L20 55V44h-5a7 7 0 0 1-7-7V17a7 7 0 0 1 7-7z" fill="#ff9ebf" />
-      <path d="M14 15h32" stroke="#ffd3e2" {...line} />
-      <path d="M22 25v3M42 25v3M24 33c4 5 12 5 16 0" stroke="#8c2150" {...line} strokeWidth={4} />
     </Sticker>
   ),
   gradient: (
