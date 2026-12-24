@@ -1,4 +1,5 @@
-import { hash, smooth, threshold } from './dither'
+import { SNOW } from '../app/content'
+import { hash, noise, smooth, threshold } from './dither'
 
 const NIGHT = {
   sky: '#1f4f94',
@@ -19,6 +20,8 @@ const NIGHT = {
   frame: '#2b2230',
   glass: '#f2c46d',
   smoke: '#8fa6cc',
+  snow: '#e9f1fc',
+  snowShade: '#a9bfe0',
 }
 const DAY: typeof NIGHT = {
   sky: '#5aa2f2',
@@ -39,6 +42,8 @@ const DAY: typeof NIGHT = {
   frame: '#6d3527',
   glass: '#d9eeff',
   smoke: '#ffffff',
+  snow: '#ffffff',
+  snowShade: '#bcd6f3',
 }
 
 /** One roof tile: d dark edge, l light edge, b base. Every other course shifts by half a tile. */
@@ -60,6 +65,8 @@ function paintScene(columns: number, rows: number, floor: number, dark: boolean)
     ctx.fillRect(x, y, width, height)
   }
 
+  // White flakes need a sky that is not white itself.
+  if (SNOW && !dark) box(0, 0, columns, floor, '#a3cdf8')
   for (let y = 0; y < floor; y++) {
     const density = 0.62 - 0.36 * smooth(0, 1, y / floor)
     for (let x = 0; x < columns; x++) if (density > threshold(x, y)) box(x, y, 1, 1, colors.sky)
@@ -93,6 +100,7 @@ function paintScene(columns: number, rows: number, floor: number, dark: boolean)
           box(x + width - 6, top - 3, 4, 3, color)
           box(x + width - 6, top - 3, 4, 1, colors.edge)
         }
+        if (SNOW) box(x, top - 1, width, 1, colors.snowShade)
         for (let y = top + 3; y < floor - 2; y += 4) {
           for (let column = x + 2; column < x + width - 2; column += 3) {
             const light = hash(column, y + seed)
@@ -144,6 +152,23 @@ function paintScene(columns: number, rows: number, floor: number, dark: boolean)
   box(0, eave, columns, 1, colors.stone)
   box(0, eave + 1, columns, 1, colors.gutter)
 
+  if (SNOW) {
+    // Snow lies along the ridge and hangs down unevenly, so the tiles still show.
+    for (let x = 0; x < columns; x++) {
+      const depth = 2 + Math.round(noise(x / 5, 3) * 3.4 - 0.6)
+      box(x, floor, 1, depth, colors.snow)
+      box(x, floor + depth, 1, 1, colors.snowShade)
+      // Small drifts caught at the gutter.
+      const drift = Math.round((noise(x / 7, 9) - 0.45) * 5)
+      if (drift > 0) box(x, eave - drift, 1, drift, colors.snow)
+      box(x, eave, 1, 1, colors.snow)
+    }
+    box(chimney - 1, floor - 15, 11, 2, colors.snow)
+    box(chimney, floor - 16, 8, 1, colors.snow)
+    box(chimney - 1, floor - 13, 2, 1, colors.snow)
+    box(chimney + 6, floor - 13, 3, 1, colors.snow)
+  }
+
   return image
 }
 
@@ -183,5 +208,24 @@ export function drawRooftop(
     const x = Math.floor(hash(index, 21) * columns)
     const y = 2 + Math.floor(hash(index, 22) * floor * 0.34)
     if (Math.abs(x - columns * 0.16) > 8) ctx.fillRect(x * cell, y * cell, cell, cell)
+  }
+}
+
+/** Falling snow. The far layer goes behind the cats, the near one in front of them. */
+export function drawSnow(
+  ctx: CanvasRenderingContext2D,
+  { width, floor, bottom, dark, time, near }: { width: number; floor: number; bottom: number; dark: boolean; time: number; near: boolean }
+) {
+  if (!SNOW) return
+  const seed = near ? 50 : 40
+  const size = near ? 3 : 2
+  const depth = near ? bottom : floor
+  ctx.fillStyle = (dark ? NIGHT : DAY).snow
+  for (let index = 0; index < width / (near ? 15 : 9); index++) {
+    const speed = (near ? 17 : 10) + hash(index, seed) * 7
+    const y = (hash(index, seed + 1) * depth + time * speed) % depth
+    const drift = Math.sin(time * 0.7 + index * 1.9) * 5 + y * 0.12
+    const x = (hash(index, seed + 2) * width + drift + width) % width
+    ctx.fillRect(Math.round(x / size) * size, Math.round(y / size) * size, size, size)
   }
 }

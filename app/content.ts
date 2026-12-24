@@ -102,5 +102,8 @@ export const SECTIONS = [
   { id: 'hello', name: 'Say hi' },
 ]
 
+/** Snow over the header rooftop. Set to false when winter ends. */
+export const SNOW = true
+
 export const X_URL = 'https://twitter.com/hieudinh_'
 export const GITHUB_URL = 'https://github.com/dqhieu'

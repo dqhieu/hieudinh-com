@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { animate, prepare, smooth, threshold } from './dither'
-import { drawRooftop } from './rooftop'
+import { drawRooftop, drawSnow } from './rooftop'
 
 const CELL = 3
 /** Cats use finer pixels than the rooftop, which keeps them small. */
@@ -191,6 +191,8 @@ export function CatCanvas() {
 
       // Sky above the floor, and a thin dithered floor below it.
       drawRooftop(canvas, ctx, { columns: skyColumns, rows: skyRows, floor: skyFloor, cell: CELL, dark, time })
+      const snow = { width, floor: skyFloor * CELL, bottom: (skyRows - 3) * CELL, dark, time }
+      drawSnow(ctx, { ...snow, near: false })
 
       const elapsed = Math.min(0.1, Math.max(0, time - last))
       last = time
@@ -254,6 +256,7 @@ export function CatCanvas() {
       SLEEPERS.forEach((cat, index) => fits(cat) && sleep(Math.round(cat.x * columns), cat.coat, index * 0.3))
       walkers.forEach((cat) => fits(cat) && walk(cat))
       SITTERS.forEach((cat, index) => fits(cat) && sit(Math.round(cat.x * columns), cat.coat, index * 1.3, cat.side))
+      drawSnow(ctx, { ...snow, near: true })
     }
 
     window.addEventListener('pointermove', move, { passive: true })
