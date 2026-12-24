@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react'
 import { animate, prepare, smooth, threshold } from './dither'
 
 const CELL = 3
+/** Cats use finer pixels than the sky, which keeps them small. */
+const CAT = 2
 const SKY = { dark: '#1f4f94', light: '#5aa2f2' }
 const INK = '#0b1730'
 
@@ -12,6 +14,9 @@ const COATS = {
   orange: { fur: '#f39b6d', shade: '#cf683f', light: '#ffe6d6' },
   blue: { fur: '#8fc0f5', shade: '#548cd0', light: '#e2f0ff' },
   white: { fur: '#f3f7fc', shade: '#b9cde6', light: '#ffffff' },
+  cream: { fur: '#f6d9a4', shade: '#d3a866', light: '#fff6e4' },
+  gray: { fur: '#a3abbd', shade: '#737d94', light: '#e8ecf4' },
+  cocoa: { fur: '#a9785c', shade: '#7c5140', light: '#f0dccb' },
 }
 
 /*
@@ -80,31 +85,53 @@ const SLEEPING = [
 
 const ZED = ['zzz', '..z', '.z.', 'z..', 'zzz']
 
-/** Pixel cats under the nav. One walks to the pointer, the others watch it. */
+/** Positions run from 0 to 1 across the header. Cats marked wide only fit on larger screens. */
+const SITTERS: { x: number; coat: Coat; side: 1 | -1; wide?: boolean }[] = [
+  { x: 0.24, coat: COATS.cream, side: 1, wide: true },
+  { x: 0.44, coat: COATS.gray, side: -1 },
+  { x: 0.58, coat: COATS.white, side: 1 },
+  { x: 0.7, coat: COATS.blue, side: 1, wide: true },
+  { x: 0.93, coat: COATS.cocoa, side: -1, wide: true },
+]
+const SLEEPERS: { x: number; coat: Coat; wide?: boolean }[] = [
+  { x: 0.08, coat: COATS.blue },
+  { x: 0.82, coat: COATS.white, wide: true },
+]
+type Walker = { x: number; facing: number; coat: Coat; speed: number; follows: boolean; wide?: boolean }
+
+/** Pixel cats under the nav. The orange one walks to the pointer, the sitting ones watch it. */
 export function CatCanvas() {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const canvas = ref.current!
     const pointer = { x: 0, near: false }
-    const walker = { x: 0.34, facing: 1, last: 0 }
+    const walkers: Walker[] = [
+      { x: 0.86, facing: -1, coat: COATS.gray, speed: 7, follows: false, wide: true },
+      { x: 0.32, facing: 1, coat: COATS.orange, speed: 11, follows: true },
+    ]
+    let last = 0
 
     const move = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect()
-      pointer.x = (event.clientX - box.left) / CELL
+      pointer.x = (event.clientX - box.left) / CAT
       pointer.near =
         event.clientY >= 0 && event.clientY < box.bottom + 40 && event.clientX > box.left && event.clientX < box.right
     }
 
     const draw = (time: number) => {
       const { ctx, width, height, dark } = prepare(canvas)
-      const columns = Math.ceil(width / CELL)
-      const rows = Math.ceil(height / CELL)
-      const floor = rows - 7
+      const skyColumns = Math.ceil(width / CELL)
+      const skyRows = Math.ceil(height / CELL)
+      // An even row, so the floor lands on the finer cat grid too.
+      const skyFloor = Math.floor((skyRows - 7) / 2) * 2
+      const columns = Math.ceil(width / CAT)
+      const floor = (skyFloor * CELL) / CAT
+      const wide = width > 540
 
       const dot = (x: number, y: number, color: string) => {
         ctx.fillStyle = color
-        ctx.fillRect(Math.round(x) * CELL, Math.round(y) * CELL, CELL, CELL)
+        ctx.fillRect(Math.round(x) * CAT, Math.round(y) * CAT, CAT, CAT)
       }
 
       const paint = (map: string[], left: number, top: number, coat: Coat, flip = false) => {
@@ -163,72 +190,77 @@ export function CatCanvas() {
       }
 
       // Sky above the floor, and a thin dithered floor below it.
-      for (let y = 0; y < rows; y++) {
-        const density = y < floor ? 0.62 - 0.5 * smooth(0, 1, y / floor) : 0.6 * (1 - (y - floor) / 6)
-        for (let x = 0; x < columns; x++) {
-          if (density > threshold(x, y)) dot(x, y, dark ? SKY.dark : SKY.light)
+      ctx.fillStyle = dark ? SKY.dark : SKY.light
+      for (let y = 0; y < skyRows; y++) {
+        const density =
+          y < skyFloor ? 0.62 - 0.5 * smooth(0, 1, y / skyFloor) : 0.6 * (1 - (y - skyFloor) / 6)
+        for (let x = 0; x < skyColumns; x++) {
+          if (density > threshold(x, y)) ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
         }
       }
 
-      // The walking cat strolls back and forth, or heads for the pointer.
-      const bodyWidth = WALKING[0].length
-      const range = columns - bodyWidth
-      const elapsed = Math.min(0.1, Math.max(0, time - walker.last))
-      walker.last = time
-      let walkX = walker.x * range
-      const target = pointer.near ? pointer.x - bodyWidth / 2 : walker.facing > 0 ? range * 0.97 : range * 0.03
-      const gap = Math.min(range, Math.max(0, target)) - walkX
-      const walking = time > 0 && Math.abs(gap) > 2
-      if (walking) {
-        walker.facing = Math.sign(gap)
-        walkX += walker.facing * Math.min(Math.abs(gap), elapsed * (pointer.near ? 22 : 8))
-        walker.x = walkX / range
-      } else if (!pointer.near && time > 0) {
-        walker.facing *= -1
-      }
+      const elapsed = Math.min(0.1, Math.max(0, time - last))
+      last = time
 
-      const flip = walker.facing < 0
-      const stride = walking ? time * (pointer.near ? 13 : 7) : 0
-      const bob = walking && Math.sin(stride * 2) > 0.3 ? 1 : 0
-      const top = floor - WALKING.length - LEGS + 1 - bob
-      const at = (x: number) => Math.round(walkX) + (flip ? bodyWidth - 1 - x : x)
-      const wag = Math.sin(time * 2.4) * 2
-      tail((t) => [at(3 - t * 5 + t * t * wag) - (flip ? 1 : 0), top + 9 - t * 13], COATS.orange)
-      ;[3, 8, 15, 20].forEach((x, index) => {
-        const swing = Math.round(Math.sin(stride + (index % 2) * Math.PI + (index > 1 ? 0.8 : 0)) * 1.6)
-        const lifted = walking && Math.cos(stride + (index % 2) * Math.PI + (index > 1 ? 0.8 : 0)) > 0.5 ? 1 : 0
-        const from = top + WALKING.length
-        for (let y = from - 1; y < floor - lifted; y++) {
-          const lean = y > from + 1 ? swing : 0
-          const last = y === floor - lifted - 1
-          for (let dx = -1; dx <= 3; dx++) {
-            const edge = dx === -1 || dx === 3 || last
-            const paw = y === floor - lifted - 2
-            const far = index % 2 === 1
-            dot(at(x + dx + lean), y, edge ? INK : paw ? COATS.orange.light : far ? COATS.orange.shade : COATS.orange.fur)
-          }
+      /** Strolls back and forth. A following cat heads for the pointer when it is near. */
+      const walk = (cat: Walker) => {
+        const { coat } = cat
+        const bodyWidth = WALKING[0].length
+        const range = columns - bodyWidth
+        const chasing = cat.follows && pointer.near
+        const target = chasing ? pointer.x - bodyWidth / 2 : range * (cat.facing > 0 ? 0.97 : 0.03)
+        let left = cat.x * range
+        const gap = Math.min(range, Math.max(0, target)) - left
+        const moving = time > 0 && Math.abs(gap) > 2
+        if (moving) {
+          cat.facing = Math.sign(gap)
+          left += cat.facing * Math.min(Math.abs(gap), elapsed * (chasing ? 36 : cat.speed))
+          cat.x = left / range
+        } else if (!chasing && time > 0) {
+          cat.facing *= -1
         }
-      })
-      paint(WALKING, walkX, top, COATS.orange, flip)
 
-      const wide = columns > 180
-      sit(Math.round(columns * (wide ? 0.62 : 0.6)), COATS.white, 0, 1)
-      if (wide) sit(Math.round(columns * 0.8), COATS.blue, 2, 1)
-
-      const bed = Math.round(columns * (wide ? 0.12 : 0.08))
-      const sleeperTop = floor - SLEEPING.length
-      paint(SLEEPING, bed, sleeperTop, COATS.blue)
-      for (let index = 0; index < 2; index++) {
-        const t = (time * 0.28 + index * 0.5) % 1
-        if (t > 0.88) continue
-        ZED.forEach((line, y) => {
-          Array.from(line).forEach((mark, x) => {
-            if (mark === 'z') {
-              dot(bed + 12 + index * 2 + t * 5 + x, sleeperTop - 5 - t * 9 + y, dark ? '#eaf6ff' : '#1d4f9a')
+        const flip = cat.facing < 0
+        const stride = moving ? time * (chasing ? 13 : 7) : 0
+        const bob = moving && Math.sin(stride * 2) > 0.3 ? 1 : 0
+        const top = floor - WALKING.length - LEGS + 1 - bob
+        const at = (x: number) => Math.round(left) + (flip ? bodyWidth - 1 - x : x)
+        const wag = Math.sin(time * 2.4 + cat.speed) * 2
+        tail((t) => [at(3 - t * 5 + t * t * wag) - (flip ? 1 : 0), top + 9 - t * 13], coat)
+        ;[3, 8, 15, 20].forEach((x, index) => {
+          const phase = stride + (index % 2) * Math.PI + (index > 1 ? 0.8 : 0)
+          const swing = Math.round(Math.sin(phase) * 1.6)
+          const end = floor - (moving && Math.cos(phase) > 0.5 ? 1 : 0)
+          const from = top + WALKING.length
+          for (let y = from - 1; y < end; y++) {
+            const lean = y > from + 1 ? swing : 0
+            const fur = y === end - 2 ? coat.light : index % 2 ? coat.shade : coat.fur
+            for (let dx = -1; dx <= 3; dx++) {
+              dot(at(x + dx + lean), y, dx === -1 || dx === 3 || y === end - 1 ? INK : fur)
             }
-          })
+          }
         })
+        paint(WALKING, left, top, coat, flip)
       }
+
+      const sleep = (left: number, coat: Coat, phase: number) => {
+        const top = floor - SLEEPING.length
+        paint(SLEEPING, left, top, coat)
+        for (let index = 0; index < 2; index++) {
+          const t = (time * 0.28 + index * 0.5 + phase) % 1
+          if (t > 0.88) continue
+          ZED.forEach((line, y) => {
+            Array.from(line).forEach((mark, x) => {
+              if (mark === 'z') dot(left + 12 + index * 2 + t * 5 + x, top - 5 - t * 11 + y, dark ? '#eaf6ff' : '#1d4f9a')
+            })
+          })
+        }
+      }
+
+      const fits = (cat: { wide?: boolean }) => wide || !cat.wide
+      SLEEPERS.forEach((cat, index) => fits(cat) && sleep(Math.round(cat.x * columns), cat.coat, index * 0.3))
+      walkers.forEach((cat) => fits(cat) && walk(cat))
+      SITTERS.forEach((cat, index) => fits(cat) && sit(Math.round(cat.x * columns), cat.coat, index * 1.3, cat.side))
     }
 
     window.addEventListener('pointermove', move, { passive: true })
