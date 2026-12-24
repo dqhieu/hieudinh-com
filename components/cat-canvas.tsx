@@ -124,7 +124,7 @@ export function CatCanvas() {
       const skyColumns = Math.ceil(width / CELL)
       const skyRows = Math.ceil(height / CELL)
       // An even row, so the roof edge lands on the finer cat grid too.
-      const skyFloor = Math.floor((skyRows - 7) / 2) * 2
+      const skyFloor = Math.floor((skyRows - 17) / 2) * 2
       const columns = Math.ceil(width / CAT)
       const floor = (skyFloor * CELL) / CAT
       const wide = width > 540
@@ -264,5 +264,5 @@ export function CatCanvas() {
     }
   }, [])
 
-  return <canvas ref={ref} className="block h-[134px] w-full sm:h-[164px]" aria-hidden="true" />
+  return <canvas ref={ref} className="block h-[159px] w-full sm:h-[192px]" aria-hidden="true" />
 }

@@ -170,10 +170,6 @@
     background: hsl(var(--muted) / 0.4);
   }
 
-  .serif-heading {
-    @apply px-[21px] py-px font-serif text-[25px] font-normal italic leading-8;
-  }
-
   .note {
     @apply absolute hidden w-36 flex-col items-center gap-0.5 text-center font-hand text-2xl leading-[1.1] text-muted-foreground xl:flex;
   }
@@ -281,19 +277,6 @@
 
   .project-row:hover .row-sticker {
     transform: rotate(-8deg) scale(1.15);
-  }
-
-  /* Die-cut photo on the about heading. */
-  .photo-sticker {
-    @apply absolute -top-11 right-6 size-[72px] overflow-hidden rounded-[18px];
-    border: 3px solid #fff;
-    box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.5);
-    transform: rotate(5deg);
-    transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .photo-sticker:hover {
-    transform: rotate(-3deg) scale(1.08);
   }
 
   .cell {

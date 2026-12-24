@@ -110,34 +110,6 @@ export const STICKERS = {
       <path d="m30 35-2 2a4.5 4.5 0 0 1-6-6l4-4M34 27l2-2a4.5 4.5 0 0 1 6 6l-4 4M28 34l8-7" stroke="#1d4ed8" {...line} />
     </Sticker>
   ),
-  shipped: (
-    <Sticker>
-      <rect x="8" y="14" width="42" height="34" rx="6" fill="#2a2a30" stroke="#55555f" strokeWidth="2" />
-      <path d="M8 23h42" stroke="#55555f" strokeWidth="2" />
-      <circle cx="14" cy="18.5" r="1.8" fill="#ff6b5e" />
-      <circle cx="20" cy="18.5" r="1.8" fill="#ffc94d" />
-      <path d="M15 31h13M15 38h20" stroke="#7d7d8a" {...line} />
-      <circle cx="48" cy="46" r="9" fill="#54a2ff" />
-      <path d="m44 46 3 3 5-6" stroke="#0a2a55" {...line} />
-    </Sticker>
-  ),
-  handshake: (
-    <Sticker>
-      <path d="M10 26h44v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#3b82f6" />
-      <rect x="7" y="18" width="50" height="11" rx="3" fill="#60a5fa" />
-      <path d="M32 18v38" stroke="#ffc94d" strokeWidth="7" />
-      <path d="M32 17c-4-10-16-11-15-4 0 4 8 5 15 4zm0 0c4-10 16-11 15-4 0 4-8 5-15 4z" fill="none" stroke="#ffc94d" strokeWidth="4" />
-    </Sticker>
-  ),
-  focus: (
-    <Sticker>
-      <circle cx="29" cy="35" r="21" fill="#f05b4f" />
-      <circle cx="29" cy="35" r="14.5" fill="#fff4ec" />
-      <circle cx="29" cy="35" r="8" fill="#f05b4f" />
-      <path d="m29 35 20-20" stroke="#ffc94d" {...line} strokeWidth={4} />
-      <path d="M46 18V9l8-3v7l6 1-5 6z" fill="#ffc94d" />
-    </Sticker>
-  ),
 }
 
 export type StickerName = keyof typeof STICKERS

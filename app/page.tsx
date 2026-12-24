@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
-import { BrandIcon } from '../components/brand-icon'
 import { CatCanvas } from '../components/cat-canvas'
 import { Contributions, getContributions } from '../components/contributions'
 import { ArrowUpRight, GitHubIcon } from '../components/icons'
@@ -12,7 +11,7 @@ import { Socials } from '../components/socials'
 import { STICKERS } from '../components/stickers'
 import { themeScript } from '../components/theme'
 import { ThemeToggle } from '../components/theme-toggle'
-import { ABOUT, GITHUB_URL, OPEN_SOURCE, STACK, X_URL } from './content'
+import { GITHUB_URL, OPEN_SOURCE, X_URL } from './content'
 
 export const revalidate = 86400
 
@@ -181,57 +180,6 @@ export default async function Home() {
               <ArrowUpRight className="size-3.5" />
             </a>
           </Section>
-
-          <Section id="stack" title="Stack">
-            <dl>
-              {STACK.map(({ group, items }, index) => (
-                <div
-                  key={group}
-                  className="flex flex-col gap-2.5 border-b px-6 py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-6"
-                >
-                  <dt className="w-36 shrink-0 font-mono text-xs tracking-wider text-muted-foreground">
-                    0{index + 1} {group}
-                  </dt>
-                  <dd className="flex flex-1 flex-wrap gap-2">
-                    {items.map(({ name, icon }) => (
-                      <span
-                        key={name}
-                        className="inline-flex items-center gap-1.5 rounded-[7px] border border-dashed px-3 py-1 text-sm font-medium text-muted-foreground"
-                      >
-                        <BrandIcon name={icon} className="size-4" />
-                        {name}
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-
-          <section id="about" aria-labelledby="about-title" className="scroll-mt-14 border-t border-dashed pt-14">
-            <div className="relative mb-3">
-              <span className="photo-sticker">
-                <Image
-                  src="/assets/profile_photo.jpg"
-                  alt="Hieu Dinh"
-                  width={240}
-                  height={240}
-                  className="absolute left-[-9px] top-[-31px] h-[160px] w-[160px] max-w-none"
-                />
-              </span>
-              <h2 id="about-title" className="section-heading serif-heading">
-                Hi, I&apos;m Hieu
-              </h2>
-            </div>
-            <ul className="list-disc space-y-2 pb-2 pl-10 pr-6 marker:text-muted-foreground/40">
-              {ABOUT.map(({ lead, sticker, rest }) => (
-                <li key={lead} className="pl-1 leading-8 text-muted-foreground">
-                  <span className="font-medium text-foreground">{lead}</span>{' '}
-                  <span className="mx-1 inline-block size-8 align-[-0.6em]">{STICKERS[sticker]}</span> {rest}
-                </li>
-              ))}
-            </ul>
-          </section>
 
           {days && (
             <Section
