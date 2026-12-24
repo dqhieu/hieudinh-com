@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { GitHubIcon } from './icons'
+import { ArrowUpRight, GitHubIcon } from './icons'
 
 const icon = (d: string) => (
-  <svg className="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+  <svg className="size-4.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
     <path d={d} />
   </svg>
 )
@@ -12,7 +12,7 @@ const SOCIALS: { name: string; handle: string; href: string; icon: ReactNode }[]
     name: 'GitHub',
     handle: '@dqhieu',
     href: 'https://github.com/dqhieu',
-    icon: <GitHubIcon className="size-5" />,
+    icon: <GitHubIcon className="size-4.5" />,
   },
   {
     name: 'X (Twitter)',
@@ -36,18 +36,16 @@ const SOCIALS: { name: string; handle: string; href: string; icon: ReactNode }[]
 
 export function Socials() {
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className="grid sm:grid-cols-2">
       {SOCIALS.map((social) => (
         <li key={social.name}>
-          <a
-            href={social.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="panel row flex h-14 items-center gap-3 px-4"
-          >
-            {social.icon}
-            <span className="font-medium">{social.name}</span>
-            <span className="ml-auto truncate text-sm text-muted-foreground">{social.handle}</span>
+          <a href={social.href} target="_blank" rel="noopener noreferrer" className="cell group flex items-center gap-3 p-4">
+            <span className="cell-icon">{social.icon}</span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-sm font-medium leading-none">{social.name}</span>
+              <span className="mt-1 truncate font-mono text-xs text-muted-foreground">{social.handle}</span>
+            </span>
+            <ArrowUpRight className="ml-auto size-3.5 text-primary opacity-0 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
           </a>
         </li>
       ))}

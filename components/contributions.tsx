@@ -17,51 +17,57 @@ export async function getContributions(): Promise<Day[] | null> {
   }
 }
 
+/** Splits active days into four equal groups, so one huge day does not flatten the rest. */
+function levels(days: Day[]) {
+  const counts = days.map((day) => day.count).filter(Boolean).sort((a, b) => a - b)
+  const cuts = [0.25, 0.5, 0.75].map((q) => counts[Math.floor(counts.length * q)] ?? 0)
+  return (count: number) => (count === 0 ? 0 : 1 + cuts.filter((cut) => count > cut).length)
+}
+
+const weekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay()
 const month = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })
 
-/** One bar per week, tallest for the busiest week. */
 export function Contributions({ days }: { days: Day[] }) {
-  const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, index) => {
-    const week = days.slice(index * 7, index * 7 + 7)
-    return {
-      start: week[0].date,
-      total: week.reduce((sum, day) => sum + day.count, 0),
-      newMonth: week.find((day) => day.date.endsWith('-01'))?.date,
-    }
-  })
-  const most = Math.max(...weeks.map((week) => week.total), 1)
-  const total = weeks.reduce((sum, week) => sum + week.total, 0)
+  const level = levels(days)
+  const total = days.reduce((sum, day) => sum + day.count, 0)
+  const offset = weekday(days[0].date)
+  const weeks = Math.ceil((days.length + offset) / 7)
+  const months = days
+    .map((day, index) => ({ day, column: Math.floor((index + offset) / 7) }))
+    .filter(({ day }) => day.date.endsWith('-01'))
 
   return (
-    <div className="panel p-5 sm:p-6">
-      <p className="text-muted-foreground">
-        <strong className="font-display text-2xl font-semibold text-foreground">{total.toLocaleString('en-US')}</strong>{' '}
-        GitHub contributions in the last year
-      </p>
-      <div className="bars" aria-hidden="true">
-        {weeks.map((week) => (
-          <span
-            key={week.start}
-            title={`${week.total} in the week of ${week.start}`}
-            data-peak={week.total === most || undefined}
-            style={{ height: `${Math.max(4, (week.total / most) * 100)}%` }}
-          />
-        ))}
-      </div>
-      <div className="relative h-4 text-xs text-muted-foreground" aria-hidden="true">
-        {weeks.map(
-          (week, index) =>
-            week.newMonth && (
-              <span
-                key={week.newMonth}
-                className="month absolute"
-                style={{ left: `${(index / weeks.length) * 100}%` }}
-              >
-                {month(week.newMonth)}
+    <div className="px-2 pb-7 pt-2">
+      {/* Right to left, so small screens start at the most recent week. */}
+      <div className="overflow-x-auto [direction:rtl] [scrollbar-width:none]" aria-hidden="true">
+        <div className="min-w-[742px] [direction:ltr]">
+          <div className="relative h-5 font-mono text-[10px] leading-[15px] text-muted-foreground">
+            {months.map(({ day, column }) => (
+              <span key={day.date} className="absolute" style={{ left: `${(column / weeks) * 100}%` }}>
+                {month(day.date)}
               </span>
-            )
-        )}
+            ))}
+          </div>
+          <div className="heatmap" style={{ gridTemplateColumns: `repeat(${weeks}, 1fr)` }}>
+            {days.map((day, index) => (
+              <span
+                key={day.date}
+                title={`${day.count} on ${day.date}`}
+                data-level={level(day.count)}
+                style={index === 0 ? { gridRowStart: offset + 1 } : undefined}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="mt-2 flex items-center justify-center gap-1.5 font-mono text-[10px] leading-[15px] text-muted-foreground">
+        Less
+        {[0, 1, 2, 3, 4].map((step) => (
+          <span key={step} className="size-1.5" style={{ background: `var(--heat-${step})` }} />
+        ))}
+        More
+        <span className="ml-3">{total.toLocaleString('en-US')} in the last year</span>
       </div>
     </div>
   )

@@ -1,10 +1,18 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Figtree } from 'next/font/google'
+import { Caveat, DM_Sans, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
 
-const body = Figtree({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
-const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', display: 'swap' })
+const sans = DM_Sans({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
+const hand = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
+const serif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hieudinh.com'),
@@ -37,8 +45,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f9f4' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e1512' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
   ],
 }
 
@@ -51,7 +59,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${body.variable} ${display.variable}`}
+      className={`${sans.variable} ${mono.variable} ${hand.variable} ${serif.variable}`}
     >
       <body>
         {children}
