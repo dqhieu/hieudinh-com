@@ -1,6 +1,11 @@
 import Image from 'next/image'
 
-const PRODUCTS = [
+const PRODUCTS: {
+  name: string
+  description: string
+  href: string
+  acquired?: boolean
+}[] = [
   {
     name: 'GrokBots',
     description: 'Templates and prompts for the best Grok Bots',
@@ -17,9 +22,21 @@ const PRODUCTS = [
     href: 'https://getsteps.app',
   },
   {
-    name: 'Marketing Channels',
-    description: 'One new marketing channel, every day',
-    href: 'https://marketingchannels.co',
+    name: 'Silica Editor',
+    description: 'Lightweight code editor for macOS, made of glass',
+    href: 'https://github.com/dqhieu/Silica',
+  },
+  {
+    name: 'Expense Buddy',
+    description: 'Expense and budget tracking on iOS',
+    href: 'https://expensebuddy.app',
+    acquired: true,
+  },
+  {
+    name: 'Xnapper',
+    description: 'Beautiful screenshots, instantly, on macOS',
+    href: 'https://xnapper.com',
+    acquired: true,
   },
 ]
 
@@ -131,6 +148,13 @@ export default function Home() {
               <span className="mt-2 text-sm leading-snug text-muted-foreground [text-wrap:pretty]">
                 {product.description}
               </span>
+              {product.acquired && (
+                <span className="mt-auto pt-4">
+                  <span className="inline-block rounded-full bg-foreground/5 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    Acquired
+                  </span>
+                </span>
+              )}
             </a>
           ))}
         </div>
