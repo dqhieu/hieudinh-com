@@ -1,14 +1,7 @@
 import './globals.css'
-import type { Metadata } from 'next'
-import { Instrument_Serif, Inter } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Inter } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-display',
-  display: 'swap',
-})
 
 const inter = Inter({
   subsets: ['latin'],
@@ -24,11 +17,11 @@ export const metadata: Metadata = {
     template: '%s | Hieu Dinh',
   },
   description:
-    'Software engineer and indie hacker building Compresto, Steps, Marketing Channels, and Flowly. Shipping products that people love.',
+    'Software engineer and indie hacker building Compresto, Steps, GrokBots, and Silica. Shipping products that people love.',
   openGraph: {
     title: 'Hieu Dinh - Software Engineer & Indie Hacker',
     description:
-      'Software engineer and indie hacker building Compresto, Steps, Marketing Channels, and Flowly. Shipping products that people love.',
+      'Software engineer and indie hacker building Compresto, Steps, GrokBots, and Silica. Shipping products that people love.',
     url: 'https://hieudinh.com',
     siteName: 'Hieu Dinh',
     locale: 'en_US',
@@ -38,12 +31,16 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Hieu Dinh - Software Engineer & Indie Hacker',
     description:
-      'Software engineer and indie hacker building Compresto, Steps, Marketing Channels, and Flowly.',
+      'Software engineer and indie hacker building Compresto, Steps, GrokBots, and Silica.',
     creator: '@hieudinh_',
   },
   alternates: {
     canonical: 'https://hieudinh.com',
   },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#141414',
 }
 
 export default function RootLayout({
@@ -52,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${instrumentSerif.variable} ${inter.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body className="font-body antialiased">
         {children}
         <Analytics />
