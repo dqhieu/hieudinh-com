@@ -1,12 +1,16 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Caveat, DM_Sans, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
 
-const inter = Inter({
+const sans = DM_Sans({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
+const hand = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
+const serif = Instrument_Serif({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-body',
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
   display: 'swap',
 })
 
@@ -40,7 +44,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#141414',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
 }
 
 export default function RootLayout({
@@ -49,8 +56,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="font-body antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${sans.variable} ${mono.variable} ${hand.variable} ${serif.variable}`}
+    >
+      <body>
         {children}
         <Analytics />
       </body>

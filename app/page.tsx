@@ -1,122 +1,68 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
-import { STICKERS } from '../components/stickers'
+import { BrandIcon } from '../components/brand-icon'
+import { Contributions, getContributions } from '../components/contributions'
+import { DripCanvas } from '../components/drip-canvas'
+import { EarthCanvas } from '../components/earth-canvas'
+import { ArrowUpRight, GitHubIcon } from '../components/icons'
+import { Greeting, SingaporeTime } from '../components/local-details'
+import { ProjectList } from '../components/project-list'
+import { SectionRail } from '../components/section-rail'
+import { SiteHeader } from '../components/site-header'
+import { Socials } from '../components/socials'
+import { BoxBuddy, CloudBuddy, Satellite, STICKERS } from '../components/stickers'
+import { themeScript } from '../components/theme'
+import { ABOUT, GITHUB_URL, OPEN_SOURCE, STACK, X_URL } from './content'
 
-type Project = {
-  name: string
-  description: string
-  href: string
-  sticker: keyof typeof STICKERS
+export const revalidate = 86400
+
+/** Used when GitHub cannot be reached. Checked on 2026-12-24. */
+const KNOWN_STARS = 401
+
+async function getStars() {
+  try {
+    const response = await fetch('https://api.github.com/repos/dqhieu/Silica', {
+      headers: { 'User-Agent': 'portfolio' },
+      next: { revalidate },
+      signal: AbortSignal.timeout(5000),
+    })
+    const { stargazers_count: stars } = (await response.json()) as { stargazers_count?: number }
+    return typeof stars === 'number' ? stars : KNOWN_STARS
+  } catch {
+    return KNOWN_STARS
+  }
 }
 
-const WORK: { label: string; projects: Project[] }[] = [
-  {
-    label: 'Now',
-    projects: [
-      {
-        name: 'GrokBots',
-        description: 'Templates and prompts for the best Grok Bots',
-        href: 'https://grokbots.best',
-        sticker: 'grokbots',
-      },
-      {
-        name: 'Compresto',
-        description: 'Video, image & PDF compression for macOS',
-        href: 'https://compresto.app',
-        sticker: 'compresto',
-      },
-      {
-        name: 'Steps: Workout & Pedometer',
-        description: 'Stay motivated with every step and workout on iOS',
-        href: 'https://getsteps.app',
-        sticker: 'steps',
-      },
-      {
-        name: 'Silica Editor',
-        description: 'Lightweight code editor for macOS, made of glass',
-        href: 'https://github.com/dqhieu/Silica',
-        sticker: 'silica',
-      },
-    ],
-  },
-  {
-    label: 'Acquired',
-    projects: [
-      {
-        name: 'Expense Buddy',
-        description: 'Expense and budget tracking on iOS',
-        href: 'https://expensebuddy.app',
-        sticker: 'expensebuddy',
-      },
-      {
-        name: 'Xnapper',
-        description: 'Beautiful screenshots, instantly, on macOS',
-        href: 'https://xnapper.com',
-        sticker: 'xnapper',
-      },
-    ],
-  },
-]
-
-const STACK = [
-  { group: 'Language', items: ['Swift', 'TypeScript'] },
-  { group: 'Apps', items: ['SwiftUI', 'AppKit'] },
-  { group: 'Web', items: ['Next.js', 'React', 'Tailwind CSS'] },
-]
-
-const ABOUT = [
-  'I design, build and ship small apps for macOS and iOS.',
-  'Two of them, Expense Buddy and Xnapper, have been acquired.',
-  'I care about focus and simplicity, in the product and in how it feels to use.',
-]
-
-const NAV = [
-  { name: 'Work', href: '#work' },
-  { name: 'Stack', href: '#stack' },
-  { name: 'About', href: '#about' },
-]
-
-const SOCIALS = [
-  { name: 'X', handle: '@hieudinh_', href: 'https://twitter.com/hieudinh_', icon: (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  )},
-  { name: 'GitHub', handle: '@dqhieu', href: 'https://github.com/dqhieu', icon: (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-    </svg>
-  )},
-  { name: 'Product Hunt', handle: '@hieudinh', href: 'https://www.producthunt.com/@hieudinh', icon: (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M13.604 8.4h-3.405V12h3.405c.995 0 1.801-.806 1.801-1.801 0-.993-.806-1.799-1.801-1.799zM12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zm1.604 14.4h-3.405V18H7.801V6h5.804c2.319 0 4.2 1.88 4.2 4.199 0 2.321-1.881 4.201-4.201 4.201z" />
-    </svg>
-  )},
-  { name: 'LinkedIn', handle: 'in/dinhquanghieu', href: 'https://www.linkedin.com/in/dinhquanghieu/', icon: (
-    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  )},
-]
-
-function ExternalArrow() {
-  return (
-    <svg className="arrow h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Hieu Dinh',
+  url: 'https://hieudinh.com',
+  jobTitle: 'Software Engineer',
+  homeLocation: { '@type': 'Place', name: 'Singapore' },
+  sameAs: [
+    'https://twitter.com/hieudinh_',
+    'https://github.com/dqhieu',
+    'https://www.producthunt.com/@hieudinh',
+    'https://www.linkedin.com/in/dinhquanghieu/',
+  ],
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string
+  title: string
+  note?: ReactNode
+  children: ReactNode
+}) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
-      <h2 id={`${id}-title`} className="mb-4 text-xl font-medium tracking-tight">
+    <section id={id} aria-labelledby={`${id}-title`} className="relative scroll-mt-14 border-t border-dashed pt-6">
+      {note}
+      <h2 id={`${id}-title`} className="section-heading">
         {title}
       </h2>
       {children}
@@ -124,161 +70,267 @@ function Section({ id, title, children }: { id: string; title: string; children:
   )
 }
 
-export default function Home() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Hieu Dinh',
-    url: 'https://hieudinh.com',
-    jobTitle: 'Software Engineer',
-    homeLocation: { '@type': 'Place', name: 'Singapore' },
-    sameAs: [
-      'https://twitter.com/hieudinh_',
-      'https://github.com/dqhieu',
-      'https://www.producthunt.com/@hieudinh',
-      'https://www.linkedin.com/in/dinhquanghieu/',
-    ],
-  }
+/** Handwritten remark in the page margin. Only wide screens have room for it. */
+function Note({ side, top, children }: { side: 'left' | 'right'; top: string; children: ReactNode }) {
+  return (
+    <aside className="note" data-side={side} style={{ top }}>
+      <span>{children}</span>
+      <svg viewBox="0 0 72 52" fill="none" aria-hidden="true">
+        <path
+          d="M14 4c-3 22 14 35 48 34M52 28l11 10-13 8"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </aside>
+  )
+}
+
+export default async function Home() {
+  const [stars, days] = await Promise.all([getStars(), getContributions()])
 
   return (
-    <div className="home min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="home font-body antialiased">
+      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="sticky top-0 z-10 bg-background/85 backdrop-blur-md">
-        <nav
-          aria-label="Main"
-          className="mx-auto flex h-16 max-w-2xl items-center justify-between px-5 text-sm text-muted-foreground"
-        >
-          <div className="-ml-2 flex">
-            {NAV.map((item) => (
-              <a key={item.name} href={item.href} className="nav-link">
-                {item.name}
-              </a>
-            ))}
-          </div>
-          <a
-            href="https://github.com/dqhieu"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="nav-link -mr-2"
+      <SiteHeader stars={stars} />
+      <SectionRail />
+
+      <div className="gutters" aria-hidden="true">
+        <div />
+        <div />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-3xl border-x">
+        <main className="flex flex-col gap-4">
+          <section id="hero">
+            <DripCanvas />
+            <div className="px-6 pb-4">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
+                <p className="flex items-center gap-1 font-serif text-xl leading-[39px] tracking-tight sm:text-2xl sm:leading-[39px]">
+                  Hieu Dinh
+                  <span className="wave-in size-5">{STICKERS.peace}</span>
+                </p>
+                <span className="dot-in size-2 rounded-full bg-muted max-sm:hidden" aria-hidden="true" />
+                <p className="rise flex items-center gap-1.5 text-xs text-muted-foreground [--delay:160ms] sm:text-sm">
+                  <span className="size-[18px]">{STICKERS.globe}</span>
+                  Singapore
+                </p>
+              </div>
+              <h1 className="rise mt-2 text-lg font-semibold leading-[1.05] tracking-tight [--delay:220ms]">
+                I build{' '}
+                <span className="sticker-in inline-block size-[22px] align-[-0.2em]">{STICKERS.computer}</span>{' '}
+                tools that simplify everyday life.
+              </h1>
+              <p className="rise mt-2 text-xs text-muted-foreground [--delay:300ms] sm:text-sm">
+                Software engineer and indie hacker crafting apps for macOS and iOS, including Compresto and Steps.
+                Everything here is made for focus and simplicity.
+              </p>
+            </div>
+          </section>
+
+          <Section
+            id="work"
+            title="Work"
+            note={
+              <Note side="left" top="19.5rem">
+                These two found
+                <br />
+                new homes
+              </Note>
+            }
           >
-            {SOCIALS.find((social) => social.name === 'GitHub')?.icon}
-          </a>
-        </nav>
-      </header>
-
-      <main className="mx-auto flex max-w-2xl flex-col gap-16 px-5 pb-16 pt-12 sm:gap-20 sm:pt-20">
-        <section className="animate-fade-rise">
-          <div className="flex items-center gap-4">
-            <div className="avatar relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
-              <Image
-                src="/assets/profile_photo.jpg"
-                alt="Hieu Dinh"
-                width={192}
-                height={192}
-                priority
-                className="absolute left-[-9px] top-[-31px] h-[160px] w-[160px] max-w-none"
-              />
+            <div className="pt-3">
+              <ProjectList />
             </div>
-            <div>
-              <p className="font-medium">Hieu Dinh</p>
-              <p className="text-muted-foreground">Singapore</p>
-            </div>
-          </div>
-          <h1 className="mt-8 text-4xl font-medium leading-[1.1] tracking-tight [text-wrap:balance] sm:text-5xl">
-            I build tools that simplify everyday life.
-          </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground [text-wrap:pretty]">
-            Software engineer and indie hacker crafting apps for macOS and iOS, including
-            Compresto and Steps.
-          </p>
-        </section>
+          </Section>
 
-        <Section id="work" title="Work">
-          <div className="flex flex-col gap-8">
-            {WORK.map((group) => (
-              <div key={group.label}>
-                <h3 className="mb-2 text-sm text-muted-foreground">{group.label}</h3>
-                <ul className="-mx-3">
-                  {group.projects.map((project) => (
-                    <li key={project.name}>
-                      <a
-                        href={project.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="row flex items-center gap-4 rounded-2xl p-3"
-                      >
-                        {STICKERS[project.sticker]}
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-medium">{project.name}</span>
-                          <span className="block text-muted-foreground [text-wrap:pretty]">
-                            {project.description}
-                          </span>
-                        </span>
-                        <ExternalArrow />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Section>
+          <Section id="socials" title="Socials">
+            <Socials />
+          </Section>
 
-        <Section id="socials" title="Socials">
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {SOCIALS.map((social) => (
-              <li key={social.name}>
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="row flex items-center gap-3 rounded-2xl bg-card p-4"
-                >
-                  {social.icon}
-                  <span className="font-medium">{social.name}</span>
-                  <span className="ml-auto truncate text-sm text-muted-foreground">
-                    {social.handle}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        <Section id="stack" title="Stack">
-          <dl className="flex flex-col gap-4">
-            {STACK.map(({ group, items }) => (
-              <div key={group} className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <dt className="w-28 shrink-0 text-muted-foreground">{group}</dt>
-                <dd className="flex flex-wrap gap-2">
-                  {items.map((item) => (
-                    <span key={item} className="rounded-lg bg-card px-3 py-1.5 text-sm">
-                      {item}
+          <Section
+            id="open-source"
+            title="Open source"
+            note={
+              <Note side="right" top="2.5rem">
+                Free to use,
+                <br />
+                make it yours
+              </Note>
+            }
+          >
+            <ul className="grid sm:grid-cols-2">
+              {OPEN_SOURCE.map((item) => (
+                <li key={item.repo}>
+                  <a
+                    href={`${GITHUB_URL}/${item.repo}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cell group flex h-full items-center gap-4 px-4 py-5"
+                  >
+                    <span className="size-9 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6">
+                      {STICKERS[item.sticker]}
                     </span>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium tracking-tight">{item.name}</span>
+                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                        {item.description}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={`${GITHUB_URL}?tab=repositories`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-[50px] items-center justify-center gap-2 border-y text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              See all repositories
+              <ArrowUpRight className="size-3.5" />
+            </a>
+          </Section>
 
-        <Section id="about" title="Hello there">
-          <ul className="flex list-disc flex-col gap-3 pl-5 leading-relaxed text-muted-foreground marker:text-foreground/30">
-            {ABOUT.map((item) => (
-              <li key={item} className="pl-1 [text-wrap:pretty]">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </Section>
+          <Section id="stack" title="Stack">
+            <dl>
+              {STACK.map(({ group, items }, index) => (
+                <div
+                  key={group}
+                  className="flex flex-col gap-2.5 border-b px-6 py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-6"
+                >
+                  <dt className="w-36 shrink-0 font-mono text-xs tracking-wider text-muted-foreground">
+                    0{index + 1} {group}
+                  </dt>
+                  <dd className="flex flex-1 flex-wrap gap-2">
+                    {items.map(({ name, icon }) => (
+                      <span
+                        key={name}
+                        className="inline-flex items-center gap-1.5 rounded-[7px] border border-dashed px-3 py-1 text-sm font-medium text-muted-foreground"
+                      >
+                        <BrandIcon name={icon} className="size-4" />
+                        {name}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
 
-        <footer className="text-sm text-muted-foreground">Made in Singapore by Hieu Dinh</footer>
-      </main>
+          <section id="about" aria-labelledby="about-title" className="scroll-mt-14 border-t border-dashed pt-14">
+            <div className="relative mb-3">
+              <span className="absolute -top-14 left-3.5">
+                <BoxBuddy />
+              </span>
+              <span className="absolute -top-14 right-6">
+                <CloudBuddy />
+              </span>
+              <h2 id="about-title" className="section-heading serif-heading">
+                <Greeting />
+              </h2>
+            </div>
+            <ul className="list-disc space-y-2 pb-2 pl-10 pr-6 marker:text-muted-foreground/40">
+              {ABOUT.map(({ lead, sticker, rest }) => (
+                <li key={lead} className="pl-1 leading-8 text-muted-foreground">
+                  <span className="font-medium text-foreground">{lead}</span>{' '}
+                  <span className="mx-1 inline-block size-8 align-[-0.6em]">{STICKERS[sticker]}</span> {rest}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {days && (
+            <Section
+              id="activity"
+              title="Activity"
+              note={
+                <Note side="right" top="2.5rem">
+                  A year of
+                  <br />
+                  GitHub activity
+                </Note>
+              }
+            >
+              <Contributions days={days} />
+            </Section>
+          )}
+        </main>
+
+        <footer id="hello" className="relative overflow-hidden border-t border-dashed">
+          <div className="relative z-10 flex flex-col items-center px-6 pt-14 sm:pt-20">
+            <p className="max-w-sm text-balance text-center font-serif text-2xl italic leading-snug">
+              Tools that simplify everyday life.
+            </p>
+            <div className="mt-7 flex items-center gap-2.5">
+              <span className="relative size-7 overflow-hidden rounded-md">
+                <Image
+                  src="/assets/profile_photo.jpg"
+                  alt=""
+                  width={140}
+                  height={140}
+                  className="absolute left-[-4px] top-[-14px] h-[70px] w-[70px] max-w-none"
+                />
+              </span>
+              <span className="text-xs leading-[14px]">
+                <span className="block font-medium">Based in Singapore.</span>
+                <span className="block text-[11px] text-muted-foreground">
+                  It is <SingaporeTime /> here right now
+                </span>
+              </span>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-3 flex min-h-11 items-center gap-1.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <GitHubIcon className="size-3" />
+                @dqhieu
+              </a>
+            </div>
+            <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] tracking-[0.06em] text-muted-foreground">
+              Made with &lt;3 in Singapore.
+              <span className="size-[18px]">{STICKERS.mug}</span>
+            </p>
+            <a
+              href="https://compresto.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium transition active:translate-y-px"
+            >
+              <span className="flex -space-x-1.5">
+                <span className="size-5 -rotate-12 transition-transform duration-300 group-hover:-translate-x-0.5">
+                  {STICKERS.xnapper}
+                </span>
+                <span className="relative z-10 size-5 transition-transform duration-300 group-hover:-translate-y-0.5">
+                  {STICKERS.compresto}
+                </span>
+                <span className="size-5 rotate-12 transition-transform duration-300 group-hover:translate-x-0.5">
+                  {STICKERS.steps}
+                </span>
+              </span>
+              Explore Compresto
+              <ArrowUpRight className="size-3.5 text-muted-foreground group-hover:text-foreground" />
+            </a>
+          </div>
+
+          <div className="relative mt-2 h-48 sm:h-52">
+            <Satellite />
+            <EarthCanvas />
+            <div className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 justify-center">
+              <a href={X_URL} target="_blank" rel="noopener noreferrer" className="glass">
+                Say hi to me on <strong>X @hieudinh_</strong>
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <div className="bottom-fade" aria-hidden="true" />
     </div>
   )
 }

@@ -17,8 +17,8 @@ export default async function Image() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '80px',
-          backgroundColor: '#141414',
-          color: '#f5f5f5',
+          backgroundColor: '#0a0a0a',
+          color: '#fafafa',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: '32px' }}>
