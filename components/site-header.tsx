@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { GITHUB_URL, NAV, SECTIONS, WORK, X_URL } from '../app/content'
-import { GitHubIcon, MoonIcon, SearchIcon, SunIcon } from './icons'
-import { STICKERS } from './stickers'
+import { GITHUB_URL, SECTIONS, WORK, X_URL } from '../app/content'
+import { MoonIcon, SearchIcon, SunIcon } from './icons'
 import { toggleTheme } from './theme'
 
 const COMMANDS = [
@@ -13,13 +12,42 @@ const COMMANDS = [
   { name: 'X (Twitter)', group: 'Social', href: X_URL },
 ]
 
-export function SiteHeader({ stars }: { stars: number }) {
+function useActiveSection() {
+  const [active, setActive] = useState('')
+
+  useEffect(() => {
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      const passed = SECTIONS.filter(({ id }) => {
+        const top = document.getElementById(id)?.getBoundingClientRect().top
+        return top !== undefined && top < window.innerHeight * 0.4
+      })
+      setActive((atEnd ? SECTIONS : passed).at(-1)?.id ?? '')
+    }
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  return active
+}
+
+export function SiteHeader() {
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
-  const [menuOpen, setMenuOpen] = useState(false)
+  const active = useActiveSection()
 
   const openSearch = () => {
-    setMenuOpen(false)
     setQuery('')
     if (!dialog.current?.open) dialog.current?.showModal()
   }
@@ -30,7 +58,6 @@ export function SiteHeader({ stars }: { stars: number }) {
         event.preventDefault()
         openSearch()
       }
-      if (event.key === 'Escape') setMenuOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -42,77 +69,29 @@ export function SiteHeader({ stars }: { stars: number }) {
 
   return (
     <>
-      <header className="header-in pointer-events-none sticky top-3 z-40 mx-auto -mb-11 flex h-11 w-full max-w-3xl items-center justify-between gap-4 px-6 sm:top-4">
-        <nav aria-label="Main" className="pointer-events-auto flex items-center gap-2">
-          <a href="#hero" aria-label="Hieu Dinh, back to top" className="logo">
-            H
-          </a>
-          <div className="hidden items-center gap-1.5 pl-2 md:flex">
-            {NAV.map((item, index) => (
-              <a key={item.name} href={item.href} className="tab" data-accent={index === 0}>
-                <span className="key rounded-full px-3">{item.name}</span>
-                <span className="key w-[29px] rounded-[7px]">
-                  <span className="tab-sticker size-[23px]">{STICKERS[item.sticker]}</span>
-                </span>
-              </a>
-            ))}
-          </div>
+      <header className="nav-bar">
+        <nav aria-label="Main" className="flex">
+          {SECTIONS.map(({ id, name }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={active === id || undefined}
+              className={id === 'about' ? 'nav-link max-sm:hidden' : 'nav-link'}
+            >
+              {name}
+            </a>
+          ))}
         </nav>
-        <div className="pointer-events-auto flex shrink-0 items-center">
-          <button type="button" onClick={openSearch} aria-label="Search" className="tab w-11 justify-center">
-            <span className="key w-[29px] rounded-[7px]">
-              <SearchIcon className="size-3.5" />
-            </span>
+        <div className="flex border-l pl-1">
+          <button type="button" onClick={openSearch} aria-label="Search" className="nav-icon">
+            <SearchIcon className="size-4" />
           </button>
-          <a
-            href="https://github.com/dqhieu/Silica"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Silica on GitHub, ${stars} stars`}
-            className="tab"
-          >
-            <span className="key gap-[5px] rounded-full px-[11px]">
-              <GitHubIcon className="size-4" />
-              <span className="font-mono text-[10px] font-normal">{stars}</span>
-            </span>
-          </a>
-          <button type="button" onClick={toggleTheme} aria-label="Switch between light and dark" className="tab w-11 justify-center">
-            <span className="key w-[29px] rounded-[7px]">
-              <MoonIcon className="theme-moon size-3.5" />
-              <SunIcon className="theme-sun size-3.5" />
-            </span>
+          <button type="button" onClick={toggleTheme} aria-label="Switch between light and dark" className="nav-icon">
+            <MoonIcon className="theme-moon size-4" />
+            <SunIcon className="theme-sun size-4" />
           </button>
         </div>
       </header>
-
-      <div className="fixed bottom-6 left-6 z-[60] md:hidden">
-        {menuOpen && (
-          <ul id="mobile-menu" className="mobile-menu">
-            {NAV.map((item) => (
-              <li key={item.name}>
-                <a href={item.href} onClick={() => setMenuOpen(false)} className="flex h-11 items-center gap-2 px-3 text-sm font-medium">
-                  <span className="size-6">{STICKERS[item.sticker]}</span>
-                  {item.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-          className="tab invert-keys h-11"
-        >
-          <span className="key rounded-full px-3">Menu</span>
-          <span className="key w-[29px] rounded-[7px] text-lg font-normal">
-            <span className="transition-transform duration-200" style={{ rotate: menuOpen ? '45deg' : '0deg' }}>
-              +
-            </span>
-          </span>
-        </button>
-      </div>
 
       <dialog
         ref={dialog}
@@ -125,7 +104,7 @@ export function SiteHeader({ stars }: { stars: number }) {
             event.preventDefault()
             dialog.current?.querySelector('a')?.click()
           }}
-          className="flex items-center gap-3 border-b px-4 text-muted-foreground"
+          className="flex items-center gap-3 border-b px-5 text-muted-foreground"
         >
           <SearchIcon className="size-4 shrink-0" />
           <input
@@ -134,28 +113,25 @@ export function SiteHeader({ stars }: { stars: number }) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search projects and sections"
             aria-label="Search projects and sections"
-            className="h-12 w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-sm"
+            className="h-14 w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
           />
         </form>
         <ul className="max-h-80 overflow-y-auto p-2">
-          {results.map(({ name, group, href }) => {
-            const external = href.startsWith('http')
-            return (
-              <li key={href + name}>
-                <a
-                  href={href}
-                  onClick={() => dialog.current?.close()}
-                  {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-                  className="flex h-10 items-center justify-between rounded-sm px-3 text-sm hover:bg-muted"
-                >
-                  {name}
-                  <span className="font-mono text-xs text-muted-foreground">{group}</span>
-                </a>
-              </li>
-            )
-          })}
+          {results.map(({ name, group, href }) => (
+            <li key={href + name}>
+              <a
+                href={href}
+                onClick={() => dialog.current?.close()}
+                {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+                className="flex h-11 items-center justify-between rounded-xl px-3 hover:bg-muted"
+              >
+                {name}
+                <span className="text-sm text-muted-foreground">{group}</span>
+              </a>
+            </li>
+          ))}
           {results.length === 0 && (
-            <li className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing found. Try a project name.</li>
+            <li className="px-3 py-6 text-center text-muted-foreground">Nothing found. Try a project name.</li>
           )}
         </ul>
       </dialog>

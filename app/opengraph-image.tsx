@@ -17,18 +17,18 @@ export default async function Image() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '80px',
-          backgroundColor: '#0a0a0a',
-          color: '#fafafa',
+          backgroundColor: '#0e1512',
+          color: '#eef4ec',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: '32px' }}>
           <div>Hieu Dinh</div>
-          <div style={{ color: '#a1a1a1' }}>Singapore</div>
+          <div style={{ color: '#9fb0a5' }}>Singapore</div>
         </div>
         <div style={{ fontSize: '84px', lineHeight: 1.1, letterSpacing: '-0.03em' }}>
           I build tools that simplify everyday life.
         </div>
-        <div style={{ fontSize: '28px', color: '#a1a1a1' }}>
+        <div style={{ fontSize: '28px', color: '#9fb0a5' }}>
           Compresto · Steps · GrokBots · Silica
         </div>
       </div>

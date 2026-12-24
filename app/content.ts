@@ -91,65 +91,22 @@ export const OPEN_SOURCE: { name: string; description: string; repo: string; sti
   },
 ]
 
-export const STACK: { group: string; items: { name: string; icon: BrandName }[] }[] = [
-  {
-    group: 'Language',
-    items: [
-      { name: 'Swift', icon: 'swift' },
-      { name: 'TypeScript', icon: 'typescript' },
-    ],
-  },
-  {
-    group: 'Apps',
-    items: [
-      { name: 'SwiftUI', icon: 'swift' },
-      { name: 'AppKit', icon: 'apple' },
-    ],
-  },
-  {
-    group: 'Web',
-    items: [
-      { name: 'Next.js', icon: 'nextdotjs' },
-      { name: 'React', icon: 'react' },
-      { name: 'Tailwind CSS', icon: 'tailwindcss' },
-    ],
-  },
-]
-
-export const ABOUT: { lead: string; sticker: StickerName; rest: string }[] = [
-  {
-    lead: "I'm Hieu. I design, build and ship small apps",
-    sticker: 'shipped',
-    rest: 'for macOS and iOS.',
-  },
-  {
-    lead: 'Two of them, Expense Buddy and Xnapper,',
-    sticker: 'handshake',
-    rest: 'have been acquired.',
-  },
-  {
-    lead: 'I care about focus and simplicity',
-    sticker: 'focus',
-    rest: 'in the product and in how it feels to use.',
-  },
+export const STACK: { name: string; icon: BrandName }[] = [
+  { name: 'Swift', icon: 'swift' },
+  { name: 'SwiftUI', icon: 'swift' },
+  { name: 'AppKit', icon: 'apple' },
+  { name: 'TypeScript', icon: 'typescript' },
+  { name: 'React', icon: 'react' },
+  { name: 'Next.js', icon: 'nextdotjs' },
+  { name: 'Tailwind CSS', icon: 'tailwindcss' },
 ]
 
 export const SECTIONS = [
-  { id: 'hero', name: 'Intro' },
   { id: 'work', name: 'Work' },
-  { id: 'socials', name: 'Socials' },
   { id: 'open-source', name: 'Open source' },
-  { id: 'stack', name: 'Stack' },
   { id: 'about', name: 'About' },
-  { id: 'activity', name: 'Activity' },
   { id: 'hello', name: 'Say hi' },
 ]
 
-export const NAV: { name: string; href: string; sticker: StickerName }[] = [
-  { name: 'Work', href: '#work', sticker: 'folder' },
-  { name: 'Open source', href: '#open-source', sticker: 'branches' },
-  { name: 'Say hi', href: '#hello', sticker: 'chat' },
-]
-
-export const X_URL = 'https://twitter.com/hieudinh_'
 export const GITHUB_URL = 'https://github.com/dqhieu'
+export const X_URL = 'https://twitter.com/hieudinh_'

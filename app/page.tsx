@@ -2,36 +2,17 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { BrandIcon } from '../components/brand-icon'
 import { Contributions, getContributions } from '../components/contributions'
-import { DripCanvas } from '../components/drip-canvas'
-import { EarthCanvas } from '../components/earth-canvas'
-import { ArrowUpRight, GitHubIcon } from '../components/icons'
-import { Greeting, SingaporeTime } from '../components/local-details'
+import { ArrowUpRight } from '../components/icons'
 import { ProjectList } from '../components/project-list'
-import { SectionRail } from '../components/section-rail'
+import { SingaporeClock } from '../components/singapore-clock'
 import { SiteHeader } from '../components/site-header'
+import { Harbour, Skyline } from '../components/skyline'
 import { Socials } from '../components/socials'
-import { BoxBuddy, CloudBuddy, Satellite, STICKERS } from '../components/stickers'
-import { themeScript } from '../components/theme'
-import { ABOUT, GITHUB_URL, OPEN_SOURCE, STACK, X_URL } from './content'
+import { STICKERS } from '../components/stickers'
+import { pageScript } from '../components/theme'
+import { GITHUB_URL, OPEN_SOURCE, STACK } from './content'
 
 export const revalidate = 86400
-
-/** Used when GitHub cannot be reached. Checked on 2026-12-24. */
-const KNOWN_STARS = 401
-
-async function getStars() {
-  try {
-    const response = await fetch('https://api.github.com/repos/dqhieu/Silica', {
-      headers: { 'User-Agent': 'portfolio' },
-      next: { revalidate },
-      signal: AbortSignal.timeout(5000),
-    })
-    const { stargazers_count: stars } = (await response.json()) as { stargazers_count?: number }
-    return typeof stars === 'number' ? stars : KNOWN_STARS
-  } catch {
-    return KNOWN_STARS
-  }
-}
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -48,21 +29,10 @@ const jsonLd = {
   ],
 }
 
-function Section({
-  id,
-  title,
-  note,
-  children,
-}: {
-  id: string
-  title: string
-  note?: ReactNode
-  children: ReactNode
-}) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="relative scroll-mt-14 border-t border-dashed pt-6">
-      {note}
-      <h2 id={`${id}-title`} className="section-heading">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
+      <h2 id={`${id}-title`} className="mb-5 font-display text-2xl font-semibold tracking-tight">
         {title}
       </h2>
       {children}
@@ -70,267 +40,116 @@ function Section({
   )
 }
 
-/** Handwritten remark in the page margin. Only wide screens have room for it. */
-function Note({ side, top, children }: { side: 'left' | 'right'; top: string; children: ReactNode }) {
-  return (
-    <aside className="note" data-side={side} style={{ top }}>
-      <span>{children}</span>
-      <svg viewBox="0 0 72 52" fill="none" aria-hidden="true">
-        <path
-          d="M14 4c-3 22 14 35 48 34M52 28l11 10-13 8"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </aside>
-  )
-}
-
 export default async function Home() {
-  const [stars, days] = await Promise.all([getStars(), getContributions()])
+  const days = await getContributions()
 
   return (
     <div className="home font-body antialiased">
-      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      <script dangerouslySetInnerHTML={{ __html: pageScript }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <SiteHeader stars={stars} />
-      <SectionRail />
+      <SiteHeader />
 
-      <div className="gutters" aria-hidden="true">
-        <div />
-        <div />
-      </div>
-
-      <div className="relative mx-auto w-full max-w-3xl border-x">
-        <main className="flex flex-col gap-4">
-          <section id="hero">
-            <DripCanvas />
-            <div className="px-6 pb-4">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
-                <p className="flex items-center gap-1 font-serif text-xl leading-[39px] tracking-tight sm:text-2xl sm:leading-[39px]">
-                  Hieu Dinh
-                  <span className="wave-in size-5">{STICKERS.peace}</span>
-                </p>
-                <span className="dot-in size-2 rounded-full bg-muted max-sm:hidden" aria-hidden="true" />
-                <p className="rise flex items-center gap-1.5 text-xs text-muted-foreground [--delay:160ms] sm:text-sm">
-                  <span className="size-[18px]">{STICKERS.globe}</span>
-                  Singapore
-                </p>
-              </div>
-              <h1 className="rise mt-2 text-lg font-semibold leading-[1.05] tracking-tight [--delay:220ms]">
-                I build{' '}
-                <span className="sticker-in inline-block size-[22px] align-[-0.2em]">{STICKERS.computer}</span>{' '}
-                tools that simplify everyday life.
-              </h1>
-              <p className="rise mt-2 text-xs text-muted-foreground [--delay:300ms] sm:text-sm">
-                Software engineer and indie hacker crafting apps for macOS and iOS, including Compresto and Steps.
-                Everything here is made for focus and simplicity.
-              </p>
-            </div>
-          </section>
-
-          <Section
-            id="work"
-            title="Work"
-            note={
-              <Note side="left" top="19.5rem">
-                These two found
-                <br />
-                new homes
-              </Note>
-            }
-          >
-            <div className="pt-3">
-              <ProjectList />
-            </div>
-          </Section>
-
-          <Section id="socials" title="Socials">
-            <Socials />
-          </Section>
-
-          <Section
-            id="open-source"
-            title="Open source"
-            note={
-              <Note side="right" top="2.5rem">
-                Free to use,
-                <br />
-                make it yours
-              </Note>
-            }
-          >
-            <ul className="grid sm:grid-cols-2">
-              {OPEN_SOURCE.map((item) => (
-                <li key={item.repo}>
-                  <a
-                    href={`${GITHUB_URL}/${item.repo}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cell group flex h-full items-center gap-4 px-4 py-5"
-                  >
-                    <span className="size-9 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6">
-                      {STICKERS[item.sticker]}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium tracking-tight">{item.name}</span>
-                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                        {item.description}
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a
-              href={`${GITHUB_URL}?tab=repositories`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-[50px] items-center justify-center gap-2 border-y text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              See all repositories
-              <ArrowUpRight className="size-3.5" />
-            </a>
-          </Section>
-
-          <Section id="stack" title="Stack">
-            <dl>
-              {STACK.map(({ group, items }, index) => (
-                <div
-                  key={group}
-                  className="flex flex-col gap-2.5 border-b px-6 py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-6"
-                >
-                  <dt className="w-36 shrink-0 font-mono text-xs tracking-wider text-muted-foreground">
-                    0{index + 1} {group}
-                  </dt>
-                  <dd className="flex flex-1 flex-wrap gap-2">
-                    {items.map(({ name, icon }) => (
-                      <span
-                        key={name}
-                        className="inline-flex items-center gap-1.5 rounded-[7px] border border-dashed px-3 py-1 text-sm font-medium text-muted-foreground"
-                      >
-                        <BrandIcon name={icon} className="size-4" />
-                        {name}
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-
-          <section id="about" aria-labelledby="about-title" className="scroll-mt-14 border-t border-dashed pt-14">
-            <div className="relative mb-3">
-              <span className="absolute -top-14 left-3.5">
-                <BoxBuddy />
-              </span>
-              <span className="absolute -top-14 right-6">
-                <CloudBuddy />
-              </span>
-              <h2 id="about-title" className="section-heading serif-heading">
-                <Greeting />
-              </h2>
-            </div>
-            <ul className="list-disc space-y-2 pb-2 pl-10 pr-6 marker:text-muted-foreground/40">
-              {ABOUT.map(({ lead, sticker, rest }) => (
-                <li key={lead} className="pl-1 leading-8 text-muted-foreground">
-                  <span className="font-medium text-foreground">{lead}</span>{' '}
-                  <span className="mx-1 inline-block size-8 align-[-0.6em]">{STICKERS[sticker]}</span> {rest}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {days && (
-            <Section
-              id="activity"
-              title="Activity"
-              note={
-                <Note side="right" top="2.5rem">
-                  A year of
-                  <br />
-                  GitHub activity
-                </Note>
-              }
-            >
-              <Contributions days={days} />
-            </Section>
-          )}
-        </main>
-
-        <footer id="hello" className="relative overflow-hidden border-t border-dashed">
-          <div className="relative z-10 flex flex-col items-center px-6 pt-14 sm:pt-20">
-            <p className="max-w-sm text-balance text-center font-serif text-2xl italic leading-snug">
-              Tools that simplify everyday life.
-            </p>
-            <div className="mt-7 flex items-center gap-2.5">
-              <span className="relative size-7 overflow-hidden rounded-md">
+      <main className="mx-auto flex max-w-[720px] flex-col gap-16 px-4 pt-4 sm:gap-20 sm:px-5">
+        <section>
+          <div className="banner h-52 sm:h-64">
+            <Skyline />
+          </div>
+          <div className="relative px-2 sm:px-4">
+            <div className="flex items-end justify-between">
+              <span className="avatar">
                 <Image
                   src="/assets/profile_photo.jpg"
-                  alt=""
-                  width={140}
-                  height={140}
-                  className="absolute left-[-4px] top-[-14px] h-[70px] w-[70px] max-w-none"
+                  alt="Hieu Dinh"
+                  width={240}
+                  height={240}
+                  priority
+                  className="absolute left-[-12px] top-[-41px] h-[210px] w-[210px] max-w-none"
                 />
               </span>
-              <span className="text-xs leading-[14px]">
-                <span className="block font-medium">Based in Singapore.</span>
-                <span className="block text-[11px] text-muted-foreground">
-                  It is <SingaporeTime /> here right now
-                </span>
-              </span>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-3 flex min-h-11 items-center gap-1.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <GitHubIcon className="size-3" />
-                @dqhieu
-              </a>
+              <p className="pt-3 text-sm text-muted-foreground">
+                Singapore, <SingaporeClock />
+              </p>
             </div>
-            <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] tracking-[0.06em] text-muted-foreground">
-              Made with &lt;3 in Singapore.
-              <span className="size-[18px]">{STICKERS.mug}</span>
+            <p className="mt-5 text-lg text-muted-foreground">Hieu Dinh</p>
+            <h1 className="mt-1 max-w-xl text-balance font-display text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
+              I build tools that simplify everyday life.
+            </h1>
+            <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
+              Software engineer and indie hacker crafting apps for macOS and iOS, including Compresto and Steps.
             </p>
-            <a
-              href="https://compresto.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium transition active:translate-y-px"
-            >
-              <span className="flex -space-x-1.5">
-                <span className="size-5 -rotate-12 transition-transform duration-300 group-hover:-translate-x-0.5">
-                  {STICKERS.xnapper}
-                </span>
-                <span className="relative z-10 size-5 transition-transform duration-300 group-hover:-translate-y-0.5">
-                  {STICKERS.compresto}
-                </span>
-                <span className="size-5 rotate-12 transition-transform duration-300 group-hover:translate-x-0.5">
-                  {STICKERS.steps}
-                </span>
-              </span>
-              Explore Compresto
-              <ArrowUpRight className="size-3.5 text-muted-foreground group-hover:text-foreground" />
-            </a>
           </div>
+        </section>
 
-          <div className="relative mt-2 h-48 sm:h-52">
-            <Satellite />
-            <EarthCanvas />
-            <div className="absolute inset-x-4 top-1/2 flex -translate-y-1/2 justify-center">
-              <a href={X_URL} target="_blank" rel="noopener noreferrer" className="glass">
-                Say hi to me on <strong>X @hieudinh_</strong>
-              </a>
+        <Section id="work" title="Work">
+          <ProjectList />
+        </Section>
+
+        <Section id="open-source" title="Open source">
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {OPEN_SOURCE.map((item) => (
+              <li key={item.repo}>
+                <a
+                  href={`${GITHUB_URL}/${item.repo}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="panel row flex h-full flex-col p-5"
+                >
+                  <span className="sticker size-10">{STICKERS[item.sticker]}</span>
+                  <span className="mt-4 font-medium">{item.name}</span>
+                  <span className="mt-1 text-pretty text-[15px] leading-snug text-muted-foreground">
+                    {item.description}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={`${GITHUB_URL}?tab=repositories`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-3 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary"
+          >
+            See all repositories
+            <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+        </Section>
+
+        <Section id="about" title="About">
+          <div className="space-y-4 text-pretty text-lg leading-relaxed text-muted-foreground">
+            <p>
+              I design, build and ship small apps for macOS and iOS. Two of them,{' '}
+              <span className="text-foreground">Expense Buddy</span> and{' '}
+              <span className="text-foreground">Xnapper</span>, have been acquired.
+            </p>
+            <p>I care about focus and simplicity, in the product and in how it feels to use.</p>
+          </div>
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tools I use">
+            {STACK.map(({ name, icon }) => (
+              <li key={name} className="panel flex h-9 items-center gap-2 !rounded-full px-3.5 text-sm">
+                <BrandIcon name={icon} className="size-4 text-primary" />
+                {name}
+              </li>
+            ))}
+          </ul>
+          {days && (
+            <div className="mt-8">
+              <Contributions days={days} />
             </div>
-          </div>
-        </footer>
-      </div>
+          )}
+        </Section>
 
-      <div className="bottom-fade" aria-hidden="true" />
+        <Section id="hello" title="Say hi">
+          <Socials />
+        </Section>
+      </main>
+
+      <footer className="mx-auto max-w-[720px] px-4 pb-4 pt-16 sm:px-5 sm:pb-5">
+        <div className="banner h-36 sm:h-44">
+          <Harbour />
+        </div>
+        <p className="py-4 text-center text-sm text-muted-foreground">Made in Singapore by Hieu Dinh</p>
+      </footer>
     </div>
   )
 }
