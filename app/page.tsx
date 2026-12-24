@@ -52,6 +52,11 @@ function Section({
   )
 }
 
+function AppIcon({ name }: { name: 'compresto' | 'steps' | 'silica' | 'xnapper' }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/assets/icons/${name}.webp`} alt="" width={256} height={256} />
+}
+
 /** Handwritten remark in the page margin. Only wide screens have room for it. */
 function Note({ side, top, children }: { side: 'left' | 'right'; top: string; children: ReactNode }) {
   return (
@@ -103,10 +108,10 @@ export default async function Home() {
               </div>
               <h1 className="rise mt-2 text-lg font-semibold leading-[1.05] tracking-tight [--delay:220ms]">
                 I build tools{' '}
-                <span className="sticker-in inline-flex -space-x-1 align-[-0.25em]">
-                  <span className="size-[22px] -rotate-6">{STICKERS.compresto}</span>
-                  <span className="size-[22px]">{STICKERS.steps}</span>
-                  <span className="size-[22px] rotate-6">{STICKERS.silica}</span>
+                <span className="sticker-in inline-flex space-x-0.5 align-[-0.25em]">
+                  <span className="size-[22px] -rotate-6"><AppIcon name="compresto" /></span>
+                  <span className="size-[22px]"><AppIcon name="steps" /></span>
+                  <span className="size-[22px] rotate-6"><AppIcon name="silica" /></span>
                 </span>{' '}
                 that simplify everyday life.
               </h1>
@@ -240,13 +245,13 @@ export default async function Home() {
             >
               <span className="flex -space-x-1.5">
                 <span className="size-5 -rotate-12 transition-transform duration-300 group-hover:-translate-x-0.5">
-                  {STICKERS.xnapper}
+                  <AppIcon name="xnapper" />
                 </span>
                 <span className="relative z-10 size-5 transition-transform duration-300 group-hover:-translate-y-0.5">
-                  {STICKERS.compresto}
+                  <AppIcon name="compresto" />
                 </span>
                 <span className="size-5 rotate-12 transition-transform duration-300 group-hover:translate-x-0.5">
-                  {STICKERS.steps}
+                  <AppIcon name="steps" />
                 </span>
               </span>
               Explore Compresto
