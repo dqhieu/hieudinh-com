@@ -16,18 +16,6 @@ const line = {
 } as const
 
 export const STICKERS = {
-  grokbots: (
-    <Sticker>
-      <path d="M32 18V11" stroke="#4a3f8f" {...line} />
-      <circle cx="32" cy="10" r="3.5" fill="#ffc94d" />
-      <rect x="10" y="26" width="44" height="16" rx="6" fill="#6f5fd0" />
-      <rect x="14" y="17" width="36" height="35" rx="11" fill="#9b8cf2" />
-      <rect x="19" y="24" width="26" height="15" rx="7.5" fill="#251f4d" />
-      <circle cx="26.5" cy="31.5" r="2.8" fill="#8ff0d0" />
-      <circle cx="37.5" cy="31.5" r="2.8" fill="#8ff0d0" />
-      <path d="M27 45.5h10" stroke="#4a3f8f" {...line} />
-    </Sticker>
-  ),
   compresto: (
     <Sticker>
       <rect x="12" y="25" width="40" height="14" rx="4" fill="#ff8a4c" />
@@ -53,14 +41,6 @@ export const STICKERS = {
       <path d="M10 23v-2a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v2z" fill="#d7f3ff" />
       <path d="M44 13h2a8 8 0 0 1 8 8v4L28 51h-9z" fill="#fff" opacity=".35" />
       <path d="m24 31-6 6 6 6M40 31l6 6-6 6M34.5 29l-5 16" stroke="#0c4a6e" {...line} />
-    </Sticker>
-  ),
-  expensebuddy: (
-    <Sticker>
-      <path d="M15 10h34v44l-5.7-4-5.6 4-5.7-4-5.7 4-5.6-4-5.7 4z" fill="#ffe08a" />
-      <circle cx="32" cy="24" r="7.5" fill="#f2a71b" />
-      <path d="M32 20.500v7" stroke="#7a4b00" {...line} />
-      <path d="M23 37h18M23 43h11" stroke="#b67a10" {...line} />
     </Sticker>
   ),
   xnapper: (

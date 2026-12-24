@@ -262,20 +262,23 @@
     rotate: 2deg;
   }
 
-  .preview-card img,
-  .preview-sticker {
+  .preview-card > div > img {
     @apply block h-auto w-full rounded-sm;
   }
 
-  .preview-sticker {
-    @apply aspect-[640/355] bg-muted p-6;
+  .preview-icon {
+    @apply flex aspect-[640/355] items-center justify-center rounded-sm bg-muted;
   }
 
-  .row-sticker {
+  .preview-icon img {
+    @apply size-24;
+  }
+
+  .app-icon {
     transition: transform 220ms var(--ease);
   }
 
-  .project-row:hover .row-sticker {
+  .project-row:hover .app-icon {
     transform: rotate(-8deg) scale(1.15);
   }
 

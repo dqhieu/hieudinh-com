@@ -4,8 +4,10 @@ export type Project = {
   name: string
   description: string
   href: string
-  sticker: StickerName
-  /** Screenshot shown on hover. Falls back to the sticker. */
+  icon: string
+  /** For icons that would vanish on the dark background. */
+  iconDark?: string
+  /** Screenshot shown on hover. Falls back to the icon. */
   preview?: string
 }
 
@@ -17,28 +19,29 @@ export const WORK: { label: string; projects: Project[] }[] = [
         name: 'GrokBots',
         description: 'Templates and prompts for the best Grok Bots',
         href: 'https://grokbots.best',
-        sticker: 'grokbots',
+        icon: '/assets/icons/grokbots.webp',
+        iconDark: '/assets/icons/grokbots-dark.webp',
         preview: '/assets/previews/grokbots.webp',
       },
       {
         name: 'Compresto',
         description: 'Video, image & PDF compression for macOS',
         href: 'https://compresto.app',
-        sticker: 'compresto',
+        icon: '/assets/icons/compresto.webp',
         preview: '/assets/previews/compresto.webp',
       },
       {
         name: 'Steps: Workout & Pedometer',
         description: 'Stay motivated with every step and workout on iOS',
         href: 'https://getsteps.app',
-        sticker: 'steps',
+        icon: '/assets/icons/steps.webp',
         preview: '/assets/previews/steps.webp',
       },
       {
         name: 'Silica Editor',
         description: 'Lightweight code editor for macOS, made of glass',
         href: 'https://github.com/dqhieu/Silica',
-        sticker: 'silica',
+        icon: '/assets/icons/silica.webp',
       },
     ],
   },
@@ -49,14 +52,14 @@ export const WORK: { label: string; projects: Project[] }[] = [
         name: 'Expense Buddy',
         description: 'Expense and budget tracking on iOS',
         href: 'https://expensebuddy.app',
-        sticker: 'expensebuddy',
+        icon: '/assets/icons/expensebuddy.webp',
         preview: '/assets/previews/expensebuddy.webp',
       },
       {
         name: 'Xnapper',
         description: 'Beautiful screenshots, instantly, on macOS',
         href: 'https://xnapper.com',
-        sticker: 'xnapper',
+        icon: '/assets/icons/xnapper.webp',
         preview: '/assets/previews/xnapper.webp',
       },
     ],
