@@ -1,9 +1,9 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
-import { Caveat, DM_Sans, Geist_Mono, Instrument_Serif } from 'next/font/google'
+import { Caveat, Geist_Mono, Instrument_Serif, Onest } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
 
-const sans = DM_Sans({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
+const sans = Onest({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
 const hand = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
 const serif = Instrument_Serif({
