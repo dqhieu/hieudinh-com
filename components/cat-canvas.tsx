@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from 'react'
 import { animate, prepare, smooth, threshold } from './dither'
+import { drawRooftop } from './rooftop'
 
 const CELL = 3
-/** Cats use finer pixels than the sky, which keeps them small. */
+/** Cats use finer pixels than the rooftop, which keeps them small. */
 const CAT = 2
-const SKY = { dark: '#1f4f94', light: '#5aa2f2' }
 const INK = '#0b1730'
 
 type Coat = { fur: string; shade: string; light: string }
@@ -99,7 +99,7 @@ const SLEEPERS: { x: number; coat: Coat; wide?: boolean }[] = [
 ]
 type Walker = { x: number; facing: number; coat: Coat; speed: number; follows: boolean; wide?: boolean }
 
-/** Pixel cats under the nav. The orange one walks to the pointer, the sitting ones watch it. */
+/** Pixel cats on a rooftop. The orange one walks to the pointer, the sitting ones watch it. */
 export function CatCanvas() {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -123,7 +123,7 @@ export function CatCanvas() {
       const { ctx, width, height, dark } = prepare(canvas)
       const skyColumns = Math.ceil(width / CELL)
       const skyRows = Math.ceil(height / CELL)
-      // An even row, so the floor lands on the finer cat grid too.
+      // An even row, so the roof edge lands on the finer cat grid too.
       const skyFloor = Math.floor((skyRows - 7) / 2) * 2
       const columns = Math.ceil(width / CAT)
       const floor = (skyFloor * CELL) / CAT
@@ -190,14 +190,7 @@ export function CatCanvas() {
       }
 
       // Sky above the floor, and a thin dithered floor below it.
-      ctx.fillStyle = dark ? SKY.dark : SKY.light
-      for (let y = 0; y < skyRows; y++) {
-        const density =
-          y < skyFloor ? 0.62 - 0.5 * smooth(0, 1, y / skyFloor) : 0.6 * (1 - (y - skyFloor) / 6)
-        for (let x = 0; x < skyColumns; x++) {
-          if (density > threshold(x, y)) ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
-        }
-      }
+      drawRooftop(canvas, ctx, { columns: skyColumns, rows: skyRows, floor: skyFloor, cell: CELL, dark, time })
 
       const elapsed = Math.min(0.1, Math.max(0, time - last))
       last = time
