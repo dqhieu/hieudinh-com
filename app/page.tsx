@@ -1,285 +1,180 @@
 import Image from 'next/image'
-import type { ReactNode } from 'react'
-import { CatCanvas } from '../components/cat-canvas'
-import { Contributions, getContributions } from '../components/contributions'
-import { ArrowUpRight, GitHubIcon } from '../components/icons'
-import { SingaporeTime } from '../components/local-details'
-import { ProjectList } from '../components/project-list'
-import { HorizonCanvas } from '../components/sea-canvas'
-import { SectionRail } from '../components/section-rail'
-import { Socials } from '../components/socials'
-import { STICKERS } from '../components/stickers'
-import { themeScript } from '../components/theme'
-import { ThemeToggle } from '../components/theme-toggle'
-import { GITHUB_URL, OPEN_SOURCE, X_URL } from './content'
 
-export const revalidate = 86400
+const PRODUCTS: {
+  name: string
+  description: string
+  href: string
+  acquired?: boolean
+}[] = [
+  {
+    name: 'GrokBots',
+    description: 'Templates and prompts for the best Grok Bots',
+    href: 'https://grokbots.best',
+  },
+  {
+    name: 'Compresto',
+    description: 'Video, image & PDF compression for macOS',
+    href: 'https://compresto.app',
+  },
+  {
+    name: 'Steps: Workout & Pedometer',
+    description: 'Stay motivated with every step and workout on iOS',
+    href: 'https://getsteps.app',
+  },
+  {
+    name: 'Silica Editor',
+    description: 'Lightweight code editor for macOS, made of glass',
+    href: 'https://silicaeditor.com/',
+  },
+  {
+    name: 'Expense Buddy',
+    description: 'Expense and budget tracking on iOS',
+    href: 'https://expensebuddy.app',
+    acquired: true,
+  },
+  {
+    name: 'Xnapper',
+    description: 'Beautiful screenshots, instantly, on macOS',
+    href: 'https://xnapper.com',
+    acquired: true,
+  },
+]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Hieu Dinh',
-  url: 'https://hieudinh.com',
-  jobTitle: 'Software Engineer',
-  homeLocation: { '@type': 'Place', name: 'Singapore' },
-  sameAs: [
-    'https://twitter.com/hieudinh_',
-    'https://github.com/dqhieu',
-    'https://www.producthunt.com/@hieudinh',
-    'https://www.linkedin.com/in/dinhquanghieu/',
-  ],
-}
+const SOCIALS = [
+  { name: 'Twitter', href: 'https://twitter.com/hieudinh_', icon: (
+    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  )},
+  { name: 'GitHub', href: 'https://github.com/dqhieu', icon: (
+    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+    </svg>
+  )},
+  { name: 'Product Hunt', href: 'https://www.producthunt.com/@hieudinh', icon: (
+    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M13.604 8.4h-3.405V12h3.405c.995 0 1.801-.806 1.801-1.801 0-.993-.806-1.799-1.801-1.799zM12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zm1.604 14.4h-3.405V18H7.801V6h5.804c2.319 0 4.2 1.88 4.2 4.199 0 2.321-1.881 4.201-4.201 4.201z" />
+    </svg>
+  )},
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/dinhquanghieu/', icon: (
+    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  )},
+]
 
-function Section({
-  id,
-  title,
-  note,
-  children,
-}: {
-  id: string
-  title: string
-  note?: ReactNode
-  children: ReactNode
-}) {
+const ExternalArrow = (
+  <svg
+    className="w-4 h-4 shrink-0 text-muted-foreground"
+    viewBox="0 0 16 16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
+export default function Home() {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Hieu Dinh',
+    url: 'https://hieudinh.com',
+    jobTitle: 'Software Engineer',
+    sameAs: [
+      'https://twitter.com/hieudinh_',
+      'https://github.com/dqhieu',
+      'https://www.producthunt.com/@hieudinh',
+      'https://www.linkedin.com/in/dinhquanghieu/',
+    ],
+  }
+
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="relative scroll-mt-14 border-t border-dashed pt-6">
-      {note}
-      <h2 id={`${id}-title`} className="section-heading">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
-function AppIcon({ name }: { name: 'compresto' | 'steps' | 'silica' | 'xnapper' }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/assets/icons/${name}.webp`} alt="" width={256} height={256} />
-}
-
-/** The profile photo, cropped to the face. */
-function Photo({ alt, className, priority }: { alt: string; className: string; priority?: boolean }) {
-  return (
-    <span className={`relative shrink-0 overflow-hidden ${className}`}>
-      <Image
-        src="/assets/profile_photo.jpg"
-        alt={alt}
-        width={180}
-        height={180}
-        priority={priority}
-        className="absolute left-[-14%] top-[-50%] h-[250%] w-[250%] max-w-none"
+    <main className="min-h-screen bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-    </span>
-  )
-}
 
-/** Handwritten remark in the page margin. Only wide screens have room for it. */
-function Note({ side, top, children }: { side: 'left' | 'right'; top: string; children: ReactNode }) {
-  return (
-    <aside className="note" data-side={side} style={{ top }}>
-      <span>{children}</span>
-      <svg viewBox="0 0 72 52" fill="none" aria-hidden="true">
-        <path
-          d="M14 4c-3 22 14 35 48 34M52 28l11 10-13 8"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </aside>
-  )
-}
+      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16 sm:py-24">
+        <section className="surface-card animate-fade-rise flex flex-col items-center gap-6 p-8 text-center sm:flex-row sm:items-start sm:text-left">
+          <Image
+            src="/assets/profile_photo.jpg"
+            alt="Hieu Dinh"
+            width={88}
+            height={88}
+            priority
+            className="h-[88px] w-[88px] shrink-0 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
+          />
 
-export default async function Home() {
-  const days = await getContributions()
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl tracking-tight text-foreground sm:text-4xl [text-wrap:balance]">
+              Hieu Dinh
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Software engineer &amp; indie hacker
+            </p>
+            <p className="font-display mt-4 text-xl leading-snug text-foreground sm:text-2xl [text-wrap:balance]">
+              Building tools that simplify everyday life.
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground [text-wrap:pretty]">
+              Software engineer &amp; indie hacker crafting apps for macOS and iOS.
+              Compresto, Steps, and more — designed for focus and simplicity.
+            </p>
+          </div>
+        </section>
 
-  return (
-    <div className="home font-body antialiased">
-      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-      <ThemeToggle />
-      <SectionRail />
-
-      <div className="gutters" aria-hidden="true">
-        <div />
-        <div />
-      </div>
-
-      <div className="relative mx-auto w-full max-w-3xl border-x">
-        <main className="flex flex-col gap-4">
-          <section id="hero">
-            <CatCanvas />
-            <div className="px-6 pb-4 pt-2.5">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
-                <p className="flex items-center gap-2.5 font-serif text-xl leading-[39px] tracking-tight sm:text-2xl sm:leading-[39px]">
-                  <Photo alt="Photo of Hieu Dinh" className="size-9 rounded-[10px]" priority />
-                  Hieu Dinh
-                </p>
-                <span className="dot-in size-2 rounded-full bg-muted max-sm:hidden" aria-hidden="true" />
-                <p className="rise flex items-center gap-1.5 text-xs text-muted-foreground [--delay:160ms] sm:text-sm">
-                  <span className="size-[18px]">{STICKERS.globe}</span>
-                  Singapore
-                </p>
-              </div>
-              <h1 className="rise mt-2 text-lg font-semibold leading-[1.05] tracking-tight [--delay:220ms]">
-                I build tools{' '}
-                <span className="sticker-in inline-flex space-x-0.5 align-[-0.25em]">
-                  <span className="size-[22px] -rotate-6"><AppIcon name="compresto" /></span>
-                  <span className="size-[22px]"><AppIcon name="steps" /></span>
-                  <span className="size-[22px] rotate-6"><AppIcon name="silica" /></span>
-                </span>{' '}
-                that simplify everyday life.
-              </h1>
-              <p className="rise mt-2 text-xs text-muted-foreground [--delay:300ms] sm:text-sm">
-                Software engineer and indie hacker crafting apps for macOS and iOS, including Compresto and Steps.
-                Everything here is made for focus and simplicity.
-              </p>
-            </div>
-          </section>
-
-          <Section
-            id="work"
-            title="Work"
-            note={
-              <Note side="left" top="19.5rem">
-                These two found
-                <br />
-                new homes
-              </Note>
-            }
-          >
-            <div className="pt-3">
-              <ProjectList />
-            </div>
-          </Section>
-
-          <Section id="socials" title="Socials">
-            <Socials />
-          </Section>
-
-          <Section
-            id="open-source"
-            title="Open source"
-            note={
-              <Note side="right" top="2.5rem">
-                Free to use,
-                <br />
-                make it yours
-              </Note>
-            }
-          >
-            <ul className="grid sm:grid-cols-2">
-              {OPEN_SOURCE.map((item) => (
-                <li key={item.repo}>
-                  <a
-                    href={`${GITHUB_URL}/${item.repo}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cell group flex h-full items-center gap-4 px-4 py-5"
-                  >
-                    <span className="size-9 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6">
-                      {STICKERS[item.sticker]}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium tracking-tight">{item.name}</span>
-                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                        {item.description}
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+        <div className="animate-fade-rise-delay grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {PRODUCTS.map((product) => (
             <a
-              href={`${GITHUB_URL}?tab=repositories`}
+              key={product.name}
+              href={product.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-[50px] items-center justify-center gap-2 border-y text-xs text-muted-foreground transition-colors hover:text-foreground"
+              className="surface-card surface-card-interactive flex min-h-[10rem] flex-col p-6 text-left"
             >
-              See all repositories
-              <ArrowUpRight className="size-3.5" />
-            </a>
-          </Section>
-
-          {days && (
-            <Section
-              id="activity"
-              title="Activity"
-              note={
-                <Note side="right" top="2.5rem">
-                  A year of
-                  <br />
-                  GitHub activity
-                </Note>
-              }
-            >
-              <Contributions days={days} />
-            </Section>
-          )}
-        </main>
-
-        <footer id="hello" className="relative overflow-hidden border-t border-dashed">
-          <div className="relative z-10 flex flex-col items-center px-6 pt-14 sm:pt-20">
-            <p className="max-w-sm text-balance text-center font-serif text-2xl italic leading-snug">
-              Tools that simplify everyday life.
-            </p>
-            <div className="mt-7 flex items-center gap-2.5">
-              <Photo alt="" className="size-7 rounded-md" />
-              <span className="text-xs leading-[14px]">
-                <span className="block font-medium">Based in Singapore.</span>
-                <span className="block text-[11px] text-muted-foreground">
-                  It is <SingaporeTime /> here right now
+              <span className="flex items-start justify-between gap-3">
+                <span className="text-base font-medium text-foreground [text-wrap:balance]">
+                  {product.name}
                 </span>
+                {ExternalArrow}
               </span>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-3 flex min-h-11 items-center gap-1.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <GitHubIcon className="size-3" />
-                @dqhieu
-              </a>
-            </div>
-            <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] tracking-[0.06em] text-muted-foreground">
-              Made with &lt;3 in Singapore.
-            </p>
+              <span className="mt-2 text-sm leading-snug text-muted-foreground [text-wrap:pretty]">
+                {product.description}
+              </span>
+              {product.acquired && (
+                <span className="mt-auto pt-4">
+                  <span className="inline-block rounded-full bg-foreground/5 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    Acquired
+                  </span>
+                </span>
+              )}
+            </a>
+          ))}
+        </div>
+
+        <div className="animate-fade-rise-delay-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {SOCIALS.map((social) => (
             <a
-              href="https://compresto.app"
+              key={social.name}
+              href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-secondary px-3.5 text-[13px] font-medium transition active:translate-y-px"
+              aria-label={social.name}
+              className="surface-card surface-card-interactive flex min-h-[88px] flex-col items-center justify-center gap-2 px-3 py-5 text-foreground"
             >
-              <span className="flex -space-x-1.5">
-                <span className="size-5 -rotate-12 transition-transform duration-300 group-hover:-translate-x-0.5">
-                  <AppIcon name="xnapper" />
-                </span>
-                <span className="relative z-10 size-5 transition-transform duration-300 group-hover:-translate-y-0.5">
-                  <AppIcon name="compresto" />
-                </span>
-                <span className="size-5 rotate-12 transition-transform duration-300 group-hover:translate-x-0.5">
-                  <AppIcon name="steps" />
-                </span>
-              </span>
-              Explore Compresto
-              <ArrowUpRight className="size-3.5 text-muted-foreground group-hover:text-foreground" />
+              {social.icon}
+              <span className="text-sm text-muted-foreground">{social.name}</span>
             </a>
-          </div>
-
-          <div className="relative mt-5 h-48 sm:h-52">
-            <HorizonCanvas />
-            <div className="absolute inset-x-4 top-[62%] flex -translate-y-1/2 justify-center">
-              <a href={X_URL} target="_blank" rel="noopener noreferrer" className="glass">
-                Say hi to me on <strong>X @hieudinh_</strong>
-              </a>
-            </div>
-          </div>
-        </footer>
+          ))}
+        </div>
       </div>
-
-      <div className="bottom-fade" aria-hidden="true" />
-    </div>
+    </main>
   )
 }
