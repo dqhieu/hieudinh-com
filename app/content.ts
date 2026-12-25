@@ -40,7 +40,7 @@ export const WORK: { label: string; projects: Project[] }[] = [
       {
         name: 'Silica Editor',
         description: 'Lightweight code editor for macOS, made of glass',
-        href: 'https://github.com/dqhieu/Silica',
+        href: 'https://silicaeditor.com/',
         icon: '/assets/icons/silica.webp',
       },
     ],
